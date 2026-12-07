@@ -2,8 +2,9 @@
 
 1. Monthly indices as Gosstat prints them (% of the same month a year ago); an empty cell = not out yet,
    a month can be typed in by hand and the sheet picks it up.
-2. Quarterly index, % y/y: mean of the months; months of the quarter not out yet = the last month (PPI: the
-   last month of the quarter, as ANCHORS keeps it).
+2. Quarterly index, % y/y: mean of the months; months of the current quarter not out yet are estimated in section 1
+   (level of the last month x normal seasonality, grey italic), an empty month = the last month (PPI: the last month
+   of the quarter, as ANCHORS keeps it).
 3. Bridges sector GVA y/y = a + b x index (OLS 2016-2025 without 2022) and the backtest with 1, 2, 3 months.
 4. By sector: nowcast, model equation (annual growth + quarter correction of B1 section 8), level deviation
    (fades by rho a quarter), add-factor that B1_REAL section 3 adds to the quarter growth, result in B1.
@@ -74,20 +75,26 @@ out["NOWCAST!A1:B2"] = [["NOWCAST — текущий квартал по мес�
 
 # 1. monthly
 last = len(MONTHS) + 3
+EST = {}   # indicator -> months filled by the estimate (grey italic on the sheet, nowcast_format.py)
 sec1 = [["1. Месячные индексы, % к тому же месяцу прошлого года (как публикует Госстат; пустая клетка — месяц не вышел, "
-         "можно вписать вручную)"],
+         "можно вписать вручную). Серым курсивом — оценка месяцев текущего квартала, что ещё не вышли: уровень последнего "
+         "месяца × обычная сезонность (медиана м/м 2016–2025 без 2022); заменяется фактом при обновлении"],
         ["Код", "Показатель", "Источник"] + [m.replace("-", " · ") for m in MONTHS] + ["Последний месяц"]]
 for n in INDS:
     r = M_ROW[n]
+    fill = N.quarter_fill(n)
     vals = ["" if pd.isna(v) else round(float(v) + 100, 1) for v in mt.loc[n]]
-    sec1.append([n, N.NAMES[n].replace(", % г/г", ""), SRC[n]] + vals +
-                [f'=IFERROR(INDEX($D${M_HDR}:${col(last - 1)}${M_HDR};MAX(ARRAYFORMULA(($D{r}:${col(last - 1)}{r}<>"")*'
-                 f'(COLUMN($D{r}:${col(last - 1)}{r})-3))));"")'])
+    for m, v in fill.items():
+        vals[MONTHS.index(str(m))] = round(float(v) + 100, 1)
+    pub = mt.loc[n].dropna().index[-1]
+    sec1.append([n, N.NAMES[n].replace(", % г/г", ""), SRC[n]] + vals + [str(pub).replace("-", " · ")])
+    if len(fill):
+        EST[n] = [str(m) for m in fill.index]
 out[f"NOWCAST!A{M_HDR - 1}:{col(last)}{M_HDR + len(INDS)}"] = sec1
 
 # 2. quarterly
-sec2 = [["2. Квартальный индекс, % г/г: среднее месяцев квартала; не вышедшие месяцы = последний вышедший "
-         "(ИЦП — последний месяц квартала, как в ANCHORS)"], ["Код", "Показатель", ""] + QUARTERS]
+sec2 = [["2. Квартальный индекс, % г/г: среднее месяцев квартала (с оценкой не вышедших месяцев из раздела 1; если клетка "
+         "пуста — последний вышедший месяц; ИЦП — последний месяц квартала, как в ANCHORS)"], ["Код", "Показатель", ""] + QUARTERS]
 for n in INDS:
     r, line = M_ROW[n], [n, N.NAMES[n], ""]
     # one formula for every quarter (copies right): the quarter's three months sit 3 columns apart in section 1
