@@ -88,6 +88,54 @@ def monthly_yoy(name: str) -> pd.Series:
     return _extra(name, _cache(name))
 
 
+# Months of the current quarter not out yet (07.12.2026): the level of the last published month moved by the normal
+# seasonality, i.e. y/y(m) = y/y(last) x prod over the missing months of median m/m(month, 2016-2025 without 2022) /
+# m/m(same month last year). Carrying the last y/y forward instead repeats last year's shocks (late 2025 harvest in
+# November, the October 2025 hit on gas production) as if they happened again.
+MM = {"AGRO": ("agro", ["INDC_AGRCLT.C_2016.PREV_MONTH.AGRICUTURE_GROUP.ALL_AGRICULTURAL_HOLDINGS.M",
+                        "INDC_AGRCLT.C_2021.PREV_MONTH.AGRICUTURE_GROUP.ALL_AGRICULTURAL_HOLDINGS.M"]),
+      "IND_B": ("industry_m", ["INDX_IND_PROD.UNADJ_PREV_MONTH.EAT_MIG.B.M"]),
+      "IND_C": ("industry_m", ["INDX_IND_PROD.UNADJ_PREV_MONTH.EAT_MIG.C.M"]),
+      "IND_D": ("industry_m", ["INDX_IND_PROD.UNADJ_PREV_MONTH.EAT_MIG.D.M"]),
+      "IND_BCD": ("industry_m", ["INDX_IND_PROD.UNADJ_PREV_MONTH.EAT_MIG.BCD.M"]),
+      "RETAIL": ("retail_m", ["IDX_TRNVR_RTL_TRADE_VOL.UNADJ_PREV_MONTH.M"])}
+
+
+def _mm(name: str) -> pd.Series:
+    """Month-on-month ratio (1.05 = +5%): Gosstat m/m index, or the ratio of freight levels."""
+    if name == "FREIGHT":
+        f, keys, _ = IND[name]
+        d = pd.read_csv(UK / f"{f}.csv.gz")
+        lv = d[d.series.isin(keys)].dropna(subset=["value"]).groupby("period").value.sum()
+        lv.index = pd.PeriodIndex(lv.index, freq="M")
+        lv = lv.sort_index()
+        return (lv / lv.shift(1, freq="M")).dropna()
+    f, keys = MM[name]
+    d = pd.read_csv(UK / f"{f}.csv.gz")
+    s = d[d.series.isin(keys)].dropna(subset=["value"]).groupby("period").value.last() / 100
+    s.index = pd.PeriodIndex(s.index, freq="M")
+    return s.sort_index()
+
+
+def quarter_fill(name: str) -> pd.Series:
+    """Estimated y/y (%, 0 = no change) of the months of the last published month's quarter that are not out yet."""
+    if name not in MM and name != "FREIGHT":
+        return pd.Series(dtype=float)
+    y = monthly_yoy(name)
+    mm = _mm(name)
+    last = y.index.max()
+    hist = mm[(mm.index.year >= 2016) & (mm.index.year <= 2025) & (mm.index.year != 2022)]
+    norm = hist.groupby(hist.index.month).median()
+    g, out, m = 1 + y[last] / 100, {}, last
+    while m < last.asfreq("Q").asfreq("M", "end"):
+        m = m + 1
+        if m - 12 not in mm.index:
+            break
+        g *= norm[m.month] / mm[m - 12]
+        out[m] = g * 100 - 100
+    return pd.Series(out, dtype=float)
+
+
 def quarterly(m: pd.Series, months: int | None = None) -> pd.Series:
     """Quarterly mean of monthly y/y. months = 1/2/3 keeps only the first months of every quarter and fills the
     rest with the last kept month (the rule of the partial quarter). None = the actual data, incl. a partial last quarter."""

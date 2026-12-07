@@ -361,7 +361,7 @@ def test_deficit_2026_by_treasury_months():
     p = payload("b6_payload")
     sec = p["B6_FISCAL!A49:P56"]
     fact = sec[2][3:15]
-    assert len([v for v in fact if v != ""]) == 9  # January-September 2026
+    assert len([v for v in fact if v != ""]) == 10  # January-October 2026
     assert abs(sum(fact[:6]) - 303.15) < 0.1  # H1 matches the actual quarters in ANCHORS
     assert sec[4][3:15][8] == "=IF(L51<>\"\";L51;$D$52)"  # September: fact or the rest of the year
     q3, q4 = p["ANCHORS!BB27:BC27"][0]
