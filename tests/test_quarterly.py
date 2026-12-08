@@ -363,7 +363,9 @@ def test_deficit_2026_by_treasury_months():
     fact = sec[2][3:15]
     assert len([v for v in fact if v != ""]) == 10  # January-October 2026
     assert abs(sum(fact[:6]) - 303.15) < 0.1  # H1 matches the actual quarters in ANCHORS
-    assert sec[4][3:15][8] == "=IF(L51<>\"\";L51;$D$52)"  # September: fact or the rest of the year
+    assert sec[4][3:15][8] == "=IF(L51<>\"\";L51;L52)"  # September: fact or the estimate
+    assert sec[5][3:15][10] == 139.395  # November 2025 drives the November 2026 estimate (Andrey 08.12.2026)
+    assert p["B6_FISCAL!A1:H47"][23][4] == "=SUM($D$53:$O$53)+E22-E23"  # 2026 deficit = Treasury months
     q3, q4 = p["ANCHORS!BB27:BC27"][0]
     assert "J$53:$L$53" in q3 and "SUM($AZ27:$BB27)" in q4  # Q4 closes the annual deficit
     assert p["CHECKS!A43:D44"][0][3] == "=B6_FISCAL!D55"
