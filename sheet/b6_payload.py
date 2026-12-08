@@ -26,6 +26,7 @@ a = annual()
 h = a.loc["2025"]
 sched = pd.read_csv(HIST / "debt_schedule_y.csv", index_col=0)["external_repayment"]
 sched.index = sched.index.astype(str)
+DEF_M_ROW = 53  # B6 section 5 row DEF_M (checked below)
 Q4 = {"E": "BC", "F": "BG", "G": "BK"}  # ANCHORS columns of the fourth quarter
 B5Q = {"E": "H80:K80", "F": "L80:O80", "G": "P80:S80"}  # B5_EXTERNAL quarter columns of each year (row 80: euro revaluation of FX debt)
 pairs = list(zip("EFG", "DEF"))
@@ -58,8 +59,8 @@ rows = [
     + EFG(lambda c, p: f"={C('FIN','GRANT_SHARE')}*{c}13*{c}14/1000"),
     ["REV", "Доходы всего", "собственные + гранты"] + [f"={c}20+{c}21" for c in "DEFG"],
     ["EXP_DEF", "Расходы на оборону", "доля из SCENARIOS × ВВП", r1(h["BUDGET_DEFENCE"])] + EFG(lambda c, p: f"={c}12/100*{c}11"),
-    ["EXP_OTHER", "Прочие расходы", f"{k('EXP','OTHER')}% ВВП", r1(h["BUDGET_EXP"] - h["BUDGET_DEFENCE"])] + EFG(lambda c, p: f"={C('EXP','OTHER')}/100*{c}11")
-    + ["соцрасходы, проценты, госуправление"],
+    ["EXP_OTHER", "Прочие расходы", f"{k('EXP','OTHER')}% ВВП", r1(h["BUDGET_EXP"] - h["BUDGET_DEFENCE"])] + EFG(lambda c, p: f"=SUM($D${DEF_M_ROW}:$O${DEF_M_ROW})+E22-E23" if c == "E" else f"={C('EXP','OTHER')}/100*{c}11")
+    + ["соцрасходы, проценты, госуправление; 2026 — так, чтобы дефицит = факт Казначейства + оценка (раздел 5)"],
     ["EXP", "Расходы всего", "оборона + прочие"] + [f"={c}23+{c}24" for c in "DEFG"],
     ["BUDGET_DEF", "Дефицит бюджета (+ = дефицит)", "расходы − доходы"] + [f"={c}25-{c}22" for c in "DEFG"],
     ["BUDGET_DEF_GDP", "Дефицит бюджета", "% ВВП"] + [f"={c}26/{c}11*100" for c in "DEFG"],
@@ -99,23 +100,28 @@ out[f"B6_FISCAL!A1:H{len(rows)}"] = rows
 # 2026 by Treasury months: state budget balance, bn UAH (+ = deficit), from the cumulative
 # figures on index.minfin.com.ua (Treasury), 07.12.2026 (October: 738.739 - 669.357). Months without data stay blank.
 DEF_2026_M = [-17.927, 50.233, 98.034, 143.964, 133.710, -104.859, -115.890, 382.803, 99.289, 69.382]
+DEF_2025_M = [70.174, 159.242, 7.625, 49.919, 153.713, 105.334, 131.904, 144.553, 98.702, 177.592, 139.395, 397.629]
+NOM_G = "(ANCHORS!$AZ$8+ANCHORS!$BA$8)/(ANCHORS!$AV$8+ANCHORS!$AW$8)"  # nominal GDP H1 2026 / H1 2025, facts
 MONTHS = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"]
 MC = [chr(68 + i) for i in range(12)]  # D..O
 M0 = len(rows) + 2  # section title row
+assert M0 + 4 == DEF_M_ROW
 out[f"B6_FISCAL!A{M0}:P{M0 + 7}"] = [
     ["5. Дефицит госбюджета 2026 по месяцам (Казначейство), млрд грн, + = дефицит"],
     ["Код", "Показатель", "Единицы"] + MONTHS + ["Комментарий"],
     ["DEF_M_FACT", "Дефицит месяца, факт", "млрд грн"] + DEF_2026_M + [""] * (12 - len(DEF_2026_M))
     + ["index.minfin.com.ua (Казначейство), разница накопленных итогов; новый месяц — вписать в пустую ячейку"],
-    ["DEF_M_REST", "Остаток годового дефицита на месяц без данных", "млрд грн",
-     f"=IFERROR(($E$26-SUM($D${M0 + 2}:$O${M0 + 2}))/COUNTBLANK($D${M0 + 2}:$O${M0 + 2});0)"]
-    + [""] * 11 + ["годовой дефицит модели (E26) минус факт, поровну на оставшиеся месяцы"],
-    ["DEF_M", "Дефицит месяца: факт или остаток", "млрд грн"]
-    + [f"=IF({c}{M0 + 2}<>\"\";{c}{M0 + 2};$D${M0 + 3})" for c in MC] + ["идёт в ANCHORS: 3 кв. = июл–сен, 4 кв. = остаток года"],
-    ["DEF_M_2025Q4", "Средний дефицит месяца в 4 кв. 2025", "млрд грн", "=ANCHORS!$AY$27/3/1000"] + [""] * 11
-    + ["самый напряжённый квартал истории (декабрьские выплаты)"],
-    ["DEF_M_RATIO", "Остаток на месяц к 4 кв. 2025", "раз", f"=IFERROR(D{M0 + 3}/D{M0 + 5};0)"] + [""] * 11
-    + ["> 1,5 — годовой дефицит модели вряд ли выполним за оставшиеся месяцы (CHECKS)"],
+    ["DEF_M_REST", "Оценка месяца без данных: тот же месяц 2025 × рост номинального ВВП", "млрд грн"]
+    + [f"=IF({c}{M0 + 2}<>\"\";\"\";{c}{M0 + 5}*{NOM_G})" for c in MC]
+    + ["Андрей 08.12.2026: дефицит 2026 привязан к факту Казначейства; рост ВВП = 1 пол. 2026 к 1 пол. 2025 (факт ANCHORS)"],
+    ["DEF_M", "Дефицит месяца: факт или оценка", "млрд грн"]
+    + [f"=IF({c}{M0 + 2}<>\"\";{c}{M0 + 2};{c}{M0 + 3})" for c in MC]
+    + ["сумма за год = дефицит 2026 (E26); в ANCHORS: 3 кв. = июл–сен, 4 кв. = остаток года"],
+    ["DEF_M_2025", "Дефицит месяца в 2025, факт", "млрд грн"] + DEF_2025_M
+    + ["index.minfin.com.ua (Казначейство), разница накопленных итогов"],
+    ["DEF_M_RATIO", "Оценка на месяц к среднему месяцу 4 кв. 2025", "раз",
+     f"=IFERROR(AVERAGE(D{M0 + 3}:O{M0 + 3})/(ANCHORS!$AY$27/3/1000);0)"] + [""] * 11
+    + ["> 1,5 — оценка оставшихся месяцев выше самого напряжённого квартала истории (CHECKS)"],
     [""],
 ]
 look = lambda c, r: f"INDEX(B6_FISCAL!$E${r}:$G${r};MATCH({c}$2;B6_FISCAL!$E$10:$G$10;0))"
