@@ -35,9 +35,10 @@ def test_b1_formula_has_nowcast_term():
                          env={**os.environ, "PYTHONPATH": "."})
     rows = json.loads(out.stdout)["B1_REAL!A32:BK47"]
     gva_b = next(r for r in rows if r and r[0] == "GVA_B")
-    assert gva_b[7 + 46].endswith(f"+NOWCAST!J{L.AF_ROW['B']})/100)")   # 2026Q3 = column BB in B1, J in NOWCAST
+    # 2026Q3 (column BB) is Gosstat's preliminary estimate since 10.12.2026; 2026Q4 = column BC in B1, K in NOWCAST
+    assert gva_b[7 + 47].endswith(f"+NOWCAST!K{L.AF_ROW['B']})/100)")
     gva_j = next(r for r in rows if r and r[0] == "GVA_J")
-    assert "NOWCAST" not in gva_j[7 + 46]
+    assert "NOWCAST" not in gva_j[7 + 47]
 
 
 def test_mining_seasonality():

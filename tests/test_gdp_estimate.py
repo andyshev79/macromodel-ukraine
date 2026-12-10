@@ -23,4 +23,12 @@ def test_anchors_nominal_and_b1_closure():
     assert len(b3) == 10 and "SCENARIOS!$C$93:$L$93" in b3[0] and "BB9/AX9" in b3[1]
     b1 = payload("b1_payload")["B1_REAL!A32:BK47"]
     ot = [r for r in b1 if r and r[0] == "GVA_OT_MKT"][0]
-    assert "AX47*(1+INDEX(SCENARIOS!$C$89:$L$89" in ot[53] and "-SUM(BB35:BB44)-SUM(BB46:BB46)" in ot[53]
+    assert "AY47*(1+INDEX(SCENARIOS!$C$89:$L$89" in ot[54] and "-SUM(BC35:BC44)-SUM(BC46:BC46)" in ot[54]
+
+
+def test_q3_sector_facts_from_gosstat():
+    b1 = payload("b1_payload")["B1_REAL!A32:BK47"]
+    row = {r[0]: r for r in b1 if r}
+    assert row["GVA_D"][53] == "=AX38*(1+(-12,5)/100)"
+    assert "AX47*(1+INDEX(SCENARIOS!$C$89:$L$89" in row["GVA_OT_TAX"][53]
+    assert row["GVA_OT_MKT"][54].startswith("=IF(IFERROR(INDEX(SCENARIOS!$C$89")  # no detail for 2026Q4: market services close
