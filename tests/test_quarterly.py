@@ -295,7 +295,7 @@ def test_b5_quarterly():
     assert 0.8 < fit["coef"]["REM_L"] < 1 and fit["r2"] > 0.7
     assert not any(k.startswith(f"SCENARIOS!A{SL.EURUSD - 3}") for k in p)  # EUR/USD: annual row is a formula over the quarters
     sq = payload("scenarios_q_payload")
-    assert "B5_EXTERNAL!J69" in sq["ANCHORS!BB29:BC29"][0][0] and "B5_EXTERNAL!J45" in sq["ANCHORS!BB12:BK12"][0][0]
+    assert f"SCENARIOS!$C${SL.FIN_ACT}" in sq["ANCHORS!BB29:BC29"][0][0] and "B5_EXTERNAL!J45" in sq["ANCHORS!BB12:BK12"][0][0]
 
 
 def test_trade_real_wage():
@@ -407,3 +407,23 @@ def test_q3_trade_fact_from_bop_file():
     exp, imp = sec[13], sec[14]
     assert exp[0] == "EXPQ" and isinstance(exp[9], (int, float)) and isinstance(imp[9], (int, float))  # J = 2026Q3
     assert exp[10].startswith("=($E$24-SUM($H$56:$I$56))")  # 2026Q4 keeps the model split
+
+
+def test_financing_sheet():
+    """FINANCING: SCENARIOS financing rows are sums of the sheet, and the seed amounts equal the PR #93 inputs."""
+    from macromodel import financing_layout as FL
+    from macromodel import scenario_layout as SL
+    from sheet.financing_payload import SEED, payload
+
+    p = payload(seed=True)
+    b0 = FL.BLOCKS[0]
+    assert p[f"SCENARIOS!D{SL.FIN_Q}:L{SL.FIN_Q + 2}"][1][0] == f"=FINANCING!D{FL.BLOCKS[1]['BUDGET_SUM']}"
+    assert p[f"SCENARIOS!E{SL.DEF_FIN_ROWS[0]}:L{SL.DEF_FIN_ROWS[-1]}"][0][0] == f"=FINANCING!E{b0['DEF_SUM']}"
+    assert p[f"FINANCING!A{b0['BUDGET_SUM']}:N{b0['BUDGET_SUM']}"][0][3] == f"=SUM(D{b0['Q4_2026']}:D{b0['EU_NEW']})"
+    budget = [[27900, 7100, 10400, 9700, 11000] + [7000] * 4, [27900, 1750, 3150, 8950, 7350] + [5000] * 4,
+              [27900, 11000, 13900, 13900, 13800] + [6500] * 4]
+    defence = [[3000, 6000, 6000, 6000] + [1000] * 4, [0, 0, 6300, 6300] + [2000] * 4, [4200] * 4 + [0] * 4]
+    for s in range(3):
+        assert [sum(SEED[s][k][i] for k in FL.BUDGET) for i in range(9)] == budget[s]
+        assert [sum(SEED[s][k][i] for k in FL.DEFENCE) for i in range(1, 9)] == defence[s]
+    assert not any(k.startswith("FINANCING!D") for k in payload())  # without --seed no typed amounts

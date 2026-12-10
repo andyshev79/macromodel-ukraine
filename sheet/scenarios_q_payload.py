@@ -81,8 +81,8 @@ for i, a in enumerate(acol):
 out["ANCHORS!BD29:BK29"] = [row29]
 
 # partners' defence money through the balance of payments (EU Ukraine Support Loan defence part etc.), mln USD per quarter.
-# Inputs in rows DEF_FIN_ROWS are typed by hand (10.12.2026: Base 3000/6000/6000/6000, 1000×4; Pess 0/0/6300/6300, 2000×4;
-# Opt 4200×4, 0×4); the payload writes labels and the active row only
+# Rows DEF_FIN_ROWS (and budget rows FIN_Q.. from 2026Q4) are sums of sheet FINANCING by source (financing_payload, since
+# 2026-12-10); this payload writes labels and the active row only
 D0, DR, DA = SL.DEF_FIN, SL.DEF_FIN_ROWS, SL.DEF_FIN_ACT
 dch = lambda c: f"=IFERROR(CHOOSE(MATCH($C$3;$A$8:$A$10;0);{c}{DR[0]};{c}{DR[1]};{c}{DR[2]});0)"
 out[f"SCENARIOS!A{D0}:L{D0}"] = [["Оборонное финансирование партнёров через платёжный баланс (вне бюджета; оборонная часть EU Ukraine Support Loan и др.)", ""] + QUARTERS]
@@ -95,7 +95,8 @@ out[f"SCENARIOS!A{DA}:L{DA + 1}"] = [
      "бюджетным траншам в ANCHORS строка 29 → B5 раздел 5 (FINQ). Доля, проходящая через ПБ, ~75% (2026: факт ПБ против "
      "оценки НБУ 50 + 32 млрд). База 2027: €25 млрд ЕС × 1,12 × 0,75 = 21 млрд, решение ЕС в конце января. Песс: €15 млрд "
      "только со 2 полугодия. 2026 год здесь пустой: факт ПБ в строках 83–85 уже включает оборонные деньги. Разбор "
-     "источников — справка «Внешнее финансирование 2027–2028»."] + [""] * 11]
+     "источников — справка «Внешнее финансирование 2027–2028». С 10.12.2026 строки 83–85 (с 2026Q4) и 140–142 — "
+     "суммы листа FINANCING (источники, статусы, от чего зависят); суммы меняются там."] + [""] * 11]
 
 # near-term overrides in ANCHORS (copied right over BB:BK)
 o = lambda r: ov("BB", r)
