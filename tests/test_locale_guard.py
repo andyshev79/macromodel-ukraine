@@ -12,7 +12,7 @@ import pytest
 PAYLOADS = sorted(p.stem for p in Path("sheet").glob("*_payload.py"))
 DOT_NUMBER = re.compile(r"^\s*[-−]?\d+\.\d+\s*%?\s*$")
 QUOTED = re.compile(r'"[^"]*"')
-SHEET_REF = re.compile(r"[A-Za-z_]+\d*!")  # sheet names like B1_REAL! are not numbers
+SHEET_REF = re.compile(r"[A-Za-z_]+\d*!")  # sheet names like Б1_Производство! are not numbers
 
 
 def bad_cells(out: dict) -> list:
@@ -41,5 +41,5 @@ def test_payload_has_no_dot_decimals(name):
 
 
 def test_guard_catches_dot_text():
-    assert bad_cells({"S!A1": [["0.9", "=A1*1.5", 0.9, "=IF(A1>0;\"1.5\";2)", "=B1_REAL!E31*2"]]}) == [
+    assert bad_cells({"S!A1": [["0.9", "=A1*1.5", 0.9, "=IF(A1>0;\"1.5\";2)", "=Б1_Производство!E31*2"]]}) == [
         ("S!A1", 0, 0, "0.9"), ("S!A1", 0, 1, "=A1*1.5")]

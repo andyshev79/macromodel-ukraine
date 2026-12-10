@@ -23,10 +23,10 @@ def test_population_is_controlled_territory_and_falls():
 
 def test_anchor_rules():
     d = payload()
-    assert d["ANCHORS!BB17"] == [["=BA17+(B4_LABOUR!J14+B4_LABOUR!J16)/1000+COEFS!$E$257"]]
-    assert d["ANCHORS!BB25"] == [["=AX25*B2_DEMAND!BB61/B2_DEMAND!AX61*BB9/AX9"]]
-    assert d["ANCHORS!AJ26"] == [["=AJ8*COEFS!$E$258"]] and "ANCHORS!AI26" not in d   # CFC estimate only from 2022
-    assert len(d["ANNUAL!S4:S33"]) == 30
+    assert d["Ключевые_кв!BB17"] == [["=BA17+(Б4_Труд!J14+Б4_Труд!J16)/1000+Коэффициенты!$E$257"]]
+    assert d["Ключевые_кв!BB25"] == [["=AX25*Б2_Спрос!BB61/Б2_Спрос!AX61*BB9/AX9"]]
+    assert d["Ключевые_кв!AJ26"] == [["=AJ8*Коэффициенты!$E$258"]] and "Ключевые_кв!AI26" not in d   # CFC estimate only from 2022
+    assert len(d["Ключевые_год!S4:S33"]) == 30
 
 
 def test_history_recipe_uses_the_file():

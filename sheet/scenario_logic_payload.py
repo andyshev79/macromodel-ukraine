@@ -1,10 +1,10 @@
-"""Logic checks of the scenario inputs and boundary values (sheet SCENARIO_CHECKS since 2026-11-03).
+"""Logic checks of the scenario inputs and boundary values (sheet Сценарии_проверки since 2026-11-03).
 
-Built as before with the table at SCENARIOS row SL.LIMITS, then moved to its own sheet: rows of the table
-start at row 1 there, references to the inputs get the SCENARIOS! prefix. SCENARIOS keeps one line at
+Built as before with the table at Сценарии row SL.LIMITS, then moved to its own sheet: rows of the table
+start at row 1 there, references to the inputs get the Сценарии! prefix. Сценарии keeps one line at
 SL.LIMITS with the count of warnings (Andrey, 03.11: the scenario sheet was too heavy to fill in).
 
-Andrey asked for checks inside SCENARIOS so that scenarios do not contradict each other or the data,
+Andrey asked for checks inside Сценарии so that scenarios do not contradict each other or the data,
 and for boundary values (total port capacity, total generation and similar). Three kinds of checks:
 limits (a scenario value above a physical boundary), ordering (pessimistic <= base <= optimistic for
 2027-2028, reversed for "bad" parameters) and consistency with the ceasefire quarter (row 16) and the
@@ -90,12 +90,12 @@ checks.append(["L_CAP_G", "Мощность энергосистемы раст�
 # harvest implied by area and weather (SL.WEATHER, SL.AREA) against the boundary
 A, W = SL.AREA, SL.WEATHER
 checks.append(["L_HARV", "Урожай не выше предела подконтрольной территории",
-               f"средний 2023–2026 (B10_AGRO I25) × площадь × погода ≤ D{L['LIM_HARV']}"] +
-              [f"=ARRAYFORMULA(IF(MAX(B10_AGRO!$I$25*(1+{c[1]}{A}:{c[2]}{A}/100)*(1+{c[1]}{W}:{c[2]}{W}/100))<={lim('LIM_HARV')};\"OK\";"
-               f"\"ВНИМАНИЕ: урожай до \"&ROUND(MAX(B10_AGRO!$I$25*(1+{c[1]}{A}:{c[2]}{A}/100)*(1+{c[1]}{W}:{c[2]}{W}/100));1)&\" млн т\"))"
+               f"средний 2023–2026 (Б10_Агро I25) × площадь × погода ≤ D{L['LIM_HARV']}"] +
+              [f"=ARRAYFORMULA(IF(MAX(Б10_Агро!$I$25*(1+{c[1]}{A}:{c[2]}{A}/100)*(1+{c[1]}{W}:{c[2]}{W}/100))<={lim('LIM_HARV')};\"OK\";"
+               f"\"ВНИМАНИЕ: урожай до \"&ROUND(MAX(Б10_Агро!$I$25*(1+{c[1]}{A}:{c[2]}{A}/100)*(1+{c[1]}{W}:{c[2]}{W}/100));1)&\" млн т\"))"
                for s, c in SCEN.items()])
 # military headcount, quarterly labour rows (C:L), Base / Pess / Opt
-MIL = [SL.LAB["MILN"] + k for k in range(3)]  # military headcount by scenario, B4_LABOUR block
+MIL = [SL.LAB["MILN"] + k for k in range(3)]  # military headcount by scenario, Б4_Труд block
 checks.append(["L_MIL", "Численность военных не выше предела", f"строки {MIL[0]}–{MIL[2]} ≤ D{L['LIM_MIL']}"] +
               [f"=IF(MAX(C{r}:L{r})<={lim('LIM_MIL')};\"OK\";\"ВНИМАНИЕ: до \"&MAX(C{r}:L{r})&\" тыс.\")" for r in MIL])
 # indices and shares within 0..1
@@ -158,19 +158,19 @@ CELL = re.compile(r"(\$?[A-Z]{1,3}\$?)(\d+)")
 
 
 def move(text: str, formula: bool) -> str:
-    """Table rows (>= FIRST) move to row 1 of SHEET; in formulas the input rows (< FIRST) get the SCENARIOS! prefix."""
+    """Table rows (>= FIRST) move to row 1 of SHEET; in formulas the input rows (< FIRST) get the Сценарии! prefix."""
     def ref(m):
         r = m.group(1)
         if int(CELL.search(r).group(2)) >= FIRST:
             return CELL.sub(lambda c: f"{c.group(1)}{int(c.group(2)) - FIRST + 1}", r)
-        return f"SCENARIOS!{r}" if formula else r
+        return f"Сценарии!{r}" if formula else r
     parts = text.split('"')
     return '"'.join(REF.sub(ref, x) if i % 2 == 0 else x for i, x in enumerate(parts))
 
 
 moved = [[move(v, v.startswith("=")) if isinstance(v, str) else v for v in r] for r in rows]
-moved[1] = [rows[1][0].replace("(строка 16)", "(SCENARIOS строка 16)")]
+moved[1] = [rows[1][0].replace("(строка 16)", "(Сценарии строка 16)")]
 count = f"{SHEET}!D{CHK_FIRST - 2 - FIRST + 1}"  # the count row is two rows above the first check (header between)
 out = {f"{SHEET}!A1:F{len(rows)}": moved,
-       f"SCENARIOS!A{FIRST}:D{FIRST}": [[f'=HYPERLINK("#gid={SL.CHECKS_GID}";"Пределы и проверка логики сценариев — лист {SHEET}")', "", "Замечаний:", f"={count}"]]}
+       f"Сценарии!A{FIRST}:D{FIRST}": [[f'=HYPERLINK("#gid={SL.CHECKS_GID}";"Пределы и проверка логики сценариев — лист {SHEET}")', "", "Замечаний:", f"={count}"]]}
 json.dump(out, sys.stdout, ensure_ascii=False)

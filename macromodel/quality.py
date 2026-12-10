@@ -1,7 +1,7 @@
 """Quality of the estimated equations: fit, out-of-sample errors and a naive benchmark.
 
 For each equation estimated by OLS in the blocks, the same data is refitted here:
-- in sample on 2016-2025 (what COEFS holds): fitted values, R², RMSE, smallest |t| of a driver;
+- in sample on 2016-2025 (what Коэффициенты holds): fitted values, R², RMSE, smallest |t| of a driver;
 - recursively out of sample for 2023-2025: estimate on 2016..t-1, predict year t;
 - against the better of two simple rules on the same years: last year's value and the
   2016..t-1 average without 2022.
@@ -20,7 +20,7 @@ FIRST, LAST = "2016", "2025"
 TEST_YEARS = ["2023", "2024", "2025"]
 DUMMIES = {"WAR22"}
 
-# Equation id as on COEFS, block, description, dependent variable unit
+# Equation id as on Коэффициенты, block, description, dependent variable unit
 META = {
     "GVA_A": ("B1", "Сельское хозяйство: рост ВДС от урожая", "% г/г"),
     "GVA_B": ("B1", "Добыча: рост ВДС от портов", "% г/г"),

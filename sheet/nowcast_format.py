@@ -1,4 +1,4 @@
-"""batchUpdate requests that format the NOWCAST sheet like the block sheets (04.11.2026)."""
+"""batchUpdate requests that format the Текущий_квартал sheet like the block sheets (04.11.2026)."""
 import json
 import sys
 

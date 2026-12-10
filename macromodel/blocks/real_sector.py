@@ -125,7 +125,7 @@ if __name__ == "__main__":
         print(f"{s:6s} n={r['n']} R2={r['r2']:.2f} rmse={r['rmse']:.1f}  {cs}")
 
 
-# Coefficient table written to the COEFS sheet. "оценка" rows come from estimate();
+# Coefficient table written to the Коэффициенты sheet. "оценка" rows come from estimate();
 # "калибровка" rows are set by judgement where ten annual points cannot identify the effect.
 CALIBRATED = {
     ("B", "CAP"): (0.3, "Удары по энергетике: 30% от изменения доступной мощности"),
@@ -166,7 +166,7 @@ def defence_share(year="2025") -> float:
     """Share of defence in nominal GVA of section O: military pay fund with ESV / GVA_O.
 
     Non-market output is valued at cost (compensation + consumption of fixed capital); capital is left out.
-    The military part of the budget wage bill is wages MIL_CB (COEFS row 103)."""
+    The military part of the budget wage bill is wages MIL_CB (Коэффициенты row 103)."""
     from macromodel import quarterly as Q
     from macromodel.blocks.wages import CALIBRATED as W
     q = Q.long_quarterly()
@@ -179,7 +179,7 @@ def coef_table() -> list[dict]:
     from macromodel.blocks.demand import link_other_to_consumption
 
     est = estimate()
-    est["OTHER"] = link_other_to_consumption()  # COEFS row 35 holds its HH slope
+    est["OTHER"] = link_other_to_consumption()  # Коэффициенты row 35 holds its HH slope
     rows = []
     for s, var in COEF_ROWS:
         if f"GVA_{s}" in quarterly.USED and (s, var) not in CALIBRATED:
@@ -279,7 +279,7 @@ OT_CALIBRATED = {
     ("MKT", "CAP"): (0.1, "Рыночные услуги от мощности энергосистемы: отключения света и разрушения. Оценка Claude: "
                           "треть эластичности переработки (0,3), у услуг больше генераторов и меньше энергоёмкость"),
     ("PUB", "MINW_W"): (0.3, "Образование и здравоохранение: доля ставок, привязанных к минимальной зарплате (младший персонал, "
-                             "доплаты до минимума). Остальное — решения о повышении (SCENARIOS, гражданские бюджетники). Оценка Claude"),
+                             "доплаты до минимума). Остальное — решения о повышении (Сценарии, гражданские бюджетники). Оценка Claude"),
     ("PUB", "CPI_FLOOR"): (0.5, "Образование и здравоохранение: ставки растут не меньше половины инфляции (правило Андрея, 26.10.2026)"),
 }
 

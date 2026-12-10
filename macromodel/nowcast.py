@@ -237,7 +237,7 @@ def ppi_rho() -> float:
 
 
 def monthly_table(first="2025-01", last="2028-12") -> pd.DataFrame:
-    """Monthly y/y (%, rounded) for the NOWCAST sheet: indicators x months; NaN = not out yet."""
+    """Monthly y/y (%, rounded) for the Текущий_квартал sheet: indicators x months; NaN = not out yet."""
     months = pd.period_range(first, last, freq="M")
     return pd.DataFrame({n: monthly_yoy(n).reindex(months) for n in IND}).T.round(1)
 

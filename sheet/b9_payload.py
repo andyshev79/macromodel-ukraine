@@ -1,4 +1,4 @@
-"""Build the cell contents of B9_CONSTRUCTION, its COEFS rows and SCENARIOS rows (block B9).
+"""Build the cell contents of Б9_Строительство, its Коэффициенты rows and Сценарии rows (block B9).
 
 Output: JSON {range: 2D list}, formulas in ru_RU syntax (";" separators).
 """
@@ -10,7 +10,7 @@ from macromodel.blocks.construction import COEF_FIRST, KINDS, ROW, area_growth, 
 
 num = lambda v, d=1: f"{v:.{d}f}".replace(".", ",").replace("-", "−")
 fnum = lambda v, d=1: f"{v:.{d}f}".replace(".", ",")  # inside formulas
-C = lambda code: f"COEFS!$E${ROW[code]}"
+C = lambda code: f"Коэффициенты!$E${ROW[code]}"
 cv = {r["code"]: r["coef"] for r in coef_rows()}
 h = history()
 e_civ = next(f"{r['period']}" for r in coef_rows() if r['code'] == 'F_CIVIL_HH')
@@ -26,45 +26,45 @@ mix = lambda c: f"{C('F_W_CIVIL')}*{c}22+{C('F_W_INFRA')}*{c}23+{C('F_W_FORT')}*
 
 out = {}
 rows = coef_rows()
-out[f"COEFS!A{COEF_FIRST}:L{COEF_FIRST + len(rows) - 1}"] = [
+out[f"Коэффициенты!A{COEF_FIRST}:L{COEF_FIRST + len(rows) - 1}"] = [
     [r["code"], "B9", r["eq"], r["var"], float(r["coef"]), "" if r["se"] is None else float(r["se"]),
      "" if not r["se"] else round(float(r["coef"]) / float(r["se"]), 1), r["period"], r["method"],
      "" if r["r2"] is None else float(r["r2"]), "2026-10-26", r["note"]] for r in rows]
 
-# SCENARIOS: financing of reconstruction, bn USD (base / pessimistic / optimistic), active columns L:N
-FIN_ROW = SL.RECON  # SCENARIOS annual table, active columns L:N
+# Сценарии: financing of reconstruction, bn USD (base / pessimistic / optimistic), active columns L:N
+FIN_ROW = SL.RECON  # Сценарии annual table, active columns L:N
 fin = [2, 6, 8, 2, 2, 5, 3, 8, 10]
-# the annual SCENARIOS rows are typed in the annual table since 2026-10-29 (labels: scenarios_quarterly_payload)
+# the annual Сценарии rows are typed in the annual table since 2026-10-29 (labels: scenarios_quarterly_payload)
 
 text = [
     ["9. Строительство"],
     [""],
     ["Что считает", "Рост строительства по трём блокам: жильё и коммерция, инфраструктура и восстановление, фортификации; "
                     "проверки: история, деньги на восстановление, рабочие руки, энергия"],
-    ["Берёт", "B2_DEMAND (потребление, ВНОК), B1_REAL (оборона, ВВП, мощность энергосистемы), B4_LABOUR (демобилизация), "
-              "B5_EXTERNAL (курс), B7_MONETARY (ставка), SCENARIOS (восстановление, его финансирование), COEFS"],
-    ["Пишет в", "B1_REAL строка 23 (ВДС строительства)"],
+    ["Берёт", "Б2_Спрос (потребление, ВНОК), Б1_Производство (оборона, ВВП, мощность энергосистемы), Б4_Труд (демобилизация), "
+              "Б5_Внешний_сектор (курс), Б7_НБУ_кредит (ставка), Сценарии (восстановление, его финансирование), Коэффициенты"],
+    ["Пишет в", "Б1_Производство строка 23 (ВДС строительства)"],
     ["Статус", "в работе: версия 2 (2026-10-26): веса и уравнение зданий — по индексам Госстата по видам строительства; доля фортификаций — оценка Claude"],
     ["Как читать", "Годовые значения. Строительство — около 1,7% ВВП (2025): даже быстрый рост добавляет к ВВП немного, "
                    "главный эффект восстановления идёт через материалы, транспорт и импорт."],
     [""],
     ["1. Драйверы"],
     ["Код", "Показатель", "Единицы", 2025, 2026, 2027, 2028, "Источник"],
-    ["HH", "Рост потребления домохозяйств", "% г/г", "=B2_DEMAND!D20"] + [f"=B2_DEMAND!{c}20" for c in "EFG"] + ["B2_DEMAND"],
+    ["HH", "Рост потребления домохозяйств", "% г/г", "=Б2_Спрос!D20"] + [f"=Б2_Спрос!{c}20" for c in "EFG"] + ["Б2_Спрос"],
     ["DEF_L", "Рост реальных оборонных расходов", "% г/г", ""] +
-    [f"=(B1_REAL!{c}15/B1_REAL!{pc[c]}15)*(1+B1_REAL!{pc[c]}31/100)*100-100" for c in "EFG"] +
+    [f"=(Б1_Производство!{c}15/Б1_Производство!{pc[c]}15)*(1+Б1_Производство!{pc[c]}31/100)*100-100" for c in "EFG"] +
     ["доля в ВВП × ВВП прошлого года (без циклической ссылки)"],
-    ["REC_PP", "Восстановление", "п.п. к росту ВНОК", 0] + [f"=SUMIF(B2_DEMAND!$H$30:$BK$30;{c}$10;B2_DEMAND!$H$55:$BK$55)/4" for c in "EFG"] +
-    [f"SCENARIOS строка {SL.PEACE_I} по кварталам после прекращения огня (B2_DEMAND раздел 5), среднее за год"],
-    ["RATE_F", "Влияние ставки на строительство", "п.п.", ""] + [f"=B7_MONETARY!{c}41" for c in "EFG"] + ["B7_MONETARY"],
-    ["REC_FIN", "Деньги на восстановление", "млрд USD", ""] + [f"=SCENARIOS!{ACT[c]}{FIN_ROW}" for c in "EFG"] +
-    [f"SCENARIOS строка {FIN_ROW}"],
+    ["REC_PP", "Восстановление", "п.п. к росту ВНОК", 0] + [f"=SUMIF(Б2_Спрос!$H$30:$BK$30;{c}$10;Б2_Спрос!$H$55:$BK$55)/4" for c in "EFG"] +
+    [f"Сценарии строка {SL.PEACE_I} по кварталам после прекращения огня (Б2_Спрос раздел 5), среднее за год"],
+    ["RATE_F", "Влияние ставки на строительство", "п.п.", ""] + [f"=Б7_НБУ_кредит!{c}41" for c in "EFG"] + ["Б7_НБУ_кредит"],
+    ["REC_FIN", "Деньги на восстановление", "млрд USD", ""] + [f"=Сценарии!{ACT[c]}{FIN_ROW}" for c in "EFG"] +
+    [f"Сценарии строка {FIN_ROW}"],
     ["GFCF_USD", "ВНОК в реальном выражении", "млрд USD 2025", round(h["gfcf_usd"], 1)] +
-    [f"={pc[c]}16*(1+B2_DEMAND!{c}22/100)" for c in "EFG"] + ["2025 — Госстат / средний курс; дальше рост B2"],
+    [f"={pc[c]}16*(1+Б2_Спрос!{c}22/100)" for c in "EFG"] + ["2025 — Госстат / средний курс; дальше рост B2"],
     ["DEMOB", "Демобилизовано за год", "тыс. человек", ""] +
-    [f"=SUM(B4_LABOUR!{B4Q[c][0]}18:{B4Q[c][1]}18)" for c in "EFG"] + ["B4_LABOUR строка 18"],
+    [f"=SUM(Б4_Труд!{B4Q[c][0]}18:{B4Q[c][1]}18)" for c in "EFG"] + ["Б4_Труд строка 18"],
     ["CAP_G", "Рост доступной мощности энергосистемы", "%", ""] +
-    [f"=(B1_REAL!{c}13/B1_REAL!{pc[c]}13-1)*100" for c in "EFG"] + ["B1_REAL строка 13"],
+    [f"=(Б1_Производство!{c}13/Б1_Производство!{pc[c]}13-1)*100" for c in "EFG"] + ["Б1_Производство строка 13"],
     ["FACT", f"Факт строительной продукции, январь–{ft['last']} {ft['year']}", "% г/г", "", round(ft["yoy"], 1), "", "",
      f"MacroStat, лист SectorIndexes M (Госстат, нарастающим итогом): {ft['months']} мес. из 12"],
     ["2. Блоки строительства, рост % г/г"],
@@ -74,8 +74,8 @@ text = [
     [f"={C('F_CIVIL_const')}+{C('F_CIVIL_HH')}*{c}11" for c in "EFG"] +
     [f"индекс строительства зданий (Госстат), {e_civ} без войны: спрос населения и бизнеса"],
     ["F_INFRA", "Инфраструктура и восстановление", "восстановление / вес блока (весь эффект ложится на этот блок)", ""] +
-    [f"=COEFS!$E$171*{c}13/{C('F_W_INFRA')}" for c in "EFG"] +
-    ["без восстановления — на уровне прошлого года; COEFS GVA_F_REC (строка 171)"],
+    [f"=Коэффициенты!$E$171*{c}13/{C('F_W_INFRA')}" for c in "EFG"] +
+    ["без восстановления — на уровне прошлого года; Коэффициенты GVA_F_REC (строка 171)"],
     ["F_FORT", "Фортификации и оборонное строительство", "рост реальных оборонных расходов", ""] +
     [f"={c}12" for c in "EFG"] + ["при мире падает вместе с оборонными расходами"],
     ["CONSTR", "Строительная продукция", f"веса блоков + влияние ставки; {ft['year']}: факт {ft['months']} мес. + модель на остаток года",
@@ -85,7 +85,7 @@ text = [
      f"Госстат 2023–2025, доля фортификаций — оценка Claude"],
     ["GVA_F", "ВДС строительства", f"{num(cv['F_LINK_const'], 2)} + {num(cv['F_LINK_CONSTR'], 2)} × строительная продукция",
      round(h["gva_f_25"], 1)] +
-    [f"={C('F_LINK_const')}+{C('F_LINK_CONSTR')}*{c}25" for c in "EFG"] + ["идёт в B1_REAL строка 23"],
+    [f"={C('F_LINK_const')}+{C('F_LINK_CONSTR')}*{c}25" for c in "EFG"] + ["идёт в Б1_Производство строка 23"],
     [""],
     ["3. Проверки"],
     ["Код", "Проверка", "Правило", 2025, 2026, 2027, 2028, "Комментарий"],
@@ -99,7 +99,7 @@ text = [
     [f"={c}13/100*{pc[c]}16" for c in "EFG"] + [""],
     ["REC_CHK", "Восстановление обеспечено деньгами", "нужно ≤ есть", ""] +
     [f"=IF({c}31<={c}15;\"OK\";\"ВНИМАНИЕ: не хватает \"&ROUND({c}31-{c}15;1)&\" млрд USD\")" for c in "EFG"] +
-    [f"если не хватает — снизить SCENARIOS строку {SL.PEACE_I} или поднять финансирование"],
+    [f"если не хватает — снизить Сценарии строку {SL.PEACE_I} или поднять финансирование"],
     ["LAB_NEED", "Нужно дополнительных рабочих", "занятые × ((1 + рост) / (1 + производительность) − 1), тыс.", ""] +
     [f"={C('F_LAB_BASE')}*((1+{c}25/100)/(1+{C('F_LAB_PROD')}/100)-1)" for c in "EFG"] +
     ["база — занятые 2025 (оценка); упрощённо от уровня 2025"],
@@ -148,7 +148,7 @@ text += [
      f"=IF(OR(AND(G{R['A_START']}>10;F22<0);AND(G{R['A_START']}<-10;F22>10));\"ВНИМАНИЕ: здания \"&ROUND(F22;1)&\" при начатом \"&ROUND(G{R['A_START']};1)&\"%\";\"OK\")",
      "", f"начато {ag['year']}, {ag['quarters']} кв., к прошлому году"],
 ]
-out[f"B9_CONSTRUCTION!A1:H{len(text)}"] = text
-from sheet.scenarios_quarterly_payload import protect  # annual SCENARIOS cells are formulas over the quarters
+out[f"Б9_Строительство!A1:H{len(text)}"] = text
+from sheet.scenarios_quarterly_payload import protect  # annual Сценарии cells are formulas over the quarters
 
 json.dump(protect(out), sys.stdout, ensure_ascii=False)

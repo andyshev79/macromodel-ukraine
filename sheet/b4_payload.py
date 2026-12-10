@@ -1,12 +1,12 @@
-"""Build the cell contents of B4_LABOUR, its COEFS rows, ANCHORS links and the quarterly labour
-scenarios in SCENARIOS (block B4, by quarter since 2026-10-25).
+"""Build the cell contents of Б4_Труд, its Коэффициенты rows, Ключевые_кв links and the quarterly labour
+scenarios in Сценарии (block B4, by quarter since 2026-10-25).
 
 Output: JSON {range: 2D list}, formulas in ru_RU syntax (";" separators).
 Quarter columns D:S of B4 are 2025Q1..2028Q4. Each quarter is compared with the same quarter a
 year before (macromodel.blocks.labour_q), so the seasonal pattern carries into the forecast.
 Wages use CPI of past quarters, GDP four quarters back and budget targets, so B1-B4 have no
 circular reference. Section 4 sums the quarters into years for B2, B3, B8.
---coefs: COEFS and links only, without the SCENARIOS inputs.
+--coefs: Коэффициенты and links only, without the Сценарии inputs.
 """
 import json
 import sys
@@ -17,29 +17,29 @@ from macromodel.blocks import wages as W
 from macromodel.blocks.labour import LF_2025, UNEMP_EST, coef_table
 
 COEF_FIRST = 45  # B1 5-22, B2 23-35, B3 36-44
-UNUSED = "Не используется с 2026-10-25: рынок труда по кварталам, COEFS 128–146. "
+UNUSED = "Не используется с 2026-10-25: рынок труда по кварталам, Коэффициенты 128–146. "
 coefs = coef_table()
 crow = {(r["eq"], r["var"]): COEF_FIRST + i for i, r in enumerate(coefs)}
-C = lambda eq, v: f"COEFS!$E${crow[(eq, v)]}"
+C = lambda eq, v: f"Коэффициенты!$E${crow[(eq, v)]}"
 num = lambda v, d=2: f"{v:.{d}f}".replace(".", ",").replace("-", "−")
 
 out = {}
-out[f"COEFS!A{COEF_FIRST}:L{COEF_FIRST + len(coefs) - 1}"] = [
+out[f"Коэффициенты!A{COEF_FIRST}:L{COEF_FIRST + len(coefs) - 1}"] = [
     [f"{r['eq']}_{r['var']}", "B4", r["eq"], r["var"], r["coef"], "" if r["se"] is None else r["se"],
      "" if not r["se"] else round(r["coef"] / r["se"], 1), "2016–2025" if r["se"] else "", r["method"],
      "" if r["r2"] is None else r["r2"], "2026-10-21",
      (UNUSED if (r["eq"], r["var"]) in {("U", "const"), ("U", "GDP")} else "") + r["note"]] for r in coefs]
 wc = W.coef_table()
-out[f"COEFS!A{W.COEF_FIRST}:L{W.COEF_FIRST + len(wc) - 1}"] = [
+out[f"Коэффициенты!A{W.COEF_FIRST}:L{W.COEF_FIRST + len(wc) - 1}"] = [
     [f"W_{r['var']}", "B4", "W", r["var"], r["coef"], "" if r["se"] is None else r["se"],
      "" if not r["se"] else round(r["coef"] / r["se"], 1), f"{W.FIRST}–{W.LAST}" if r["se"] else "", r["method"],
      "" if r["r2"] is None else r["r2"], "2026-10-23", ("" if r["var"] in W.CALIBRATED else UNUSED) + r["note"]] for r in wc]
-WC = lambda v: f"COEFS!$E${W.ROW[v]}"
+WC = lambda v: f"Коэффициенты!$E${W.ROW[v]}"
 qc = L.coef_rows()
 QROW = {(r["eq"], r["var"]): L.COEF_FIRST + i for i, r in enumerate(qc)}
-QC = lambda eq, v: f"COEFS!$E${QROW[(eq, v)]}"
+QC = lambda eq, v: f"Коэффициенты!$E${QROW[(eq, v)]}"
 qk = lambda eq, v, d=2: num(next(r["coef"] for r in qc if (r["eq"], r["var"]) == (eq, v)), d)
-out[f"COEFS!A{L.COEF_FIRST}:L{L.COEF_FIRST + len(qc) - 1}"] = [
+out[f"Коэффициенты!A{L.COEF_FIRST}:L{L.COEF_FIRST + len(qc) - 1}"] = [
     [f"{r['eq']}_{r['var']}", "B4", r["eq"], r["var"], round(r["coef"], 3 if r["eq"].startswith("SEAS") else 3),
      "" if r["se"] is None else round(r["se"], 3), "" if r["se"] is None else round(r["coef"] / r["se"], 1),
      r["period"], r["method"], "" if r["r2"] is None else round(r["r2"], 2), "2026-10-25", r["note"]] for r in qc]
@@ -63,16 +63,16 @@ def idx(c: str) -> int:
 
 QS = [f"{y}Q{q}" for y in (2025, 2026, 2027, 2028) for q in (1, 2, 3, 4)]
 COLS = [col(3 + i) for i in range(16)]  # D..S
-ANCH = [col(idx("AV") + i) for i in range(16)]  # 2025Q1..2028Q4 in ANCHORS
+ANCH = [col(idx("AV") + i) for i in range(16)]  # 2025Q1..2028Q4 in Ключевые_кв
 ANCH4 = [col(idx("AR") + i) for i in range(16)]  # same quarter a year before
 FACT = 6  # 2025Q1..2026Q2 are history
-YEAR_SC = {"2026": "L", "2027": "M", "2028": "N"}  # SCENARIOS active annual columns
-SCQ = dict(zip(COLS[6:], "CDEFGHIJKL"))  # B4 2026Q3.. -> SCENARIOS quarter columns
+YEAR_SC = {"2026": "L", "2027": "M", "2028": "N"}  # Сценарии active annual columns
+SCQ = dict(zip(COLS[6:], "CDEFGHIJKL"))  # B4 2026Q3.. -> Сценарии quarter columns
 prev = lambda c, k=1: COLS[COLS.index(c) - k]
 year = lambda c: QS[COLS.index(c)][:4]
 qn = lambda c: QS[COLS.index(c)][-1]
 
-# SCENARIOS rows: quarterly labour targets, 3 scenarios + active each
+# Сценарии rows: quarterly labour targets, 3 scenarios + active each
 SQ_FIRST = SL.LABOUR
 PARAMS = list(SL.LAB_PARAMS)
 SROW, ACT = SL.LAB, SL.LAB_ACT  # first row of each parameter, row the model reads (one row for MINW and DEC)
@@ -113,9 +113,9 @@ def line(code, name, eq, f, comment="", cols=COLS):
 add("4. Рынок труда по кварталам")
 add("")
 add("Что считает", "Рабочая сила, безработица и занятость с сезонностью; зарплата по факторам; производительность")
-add("Берёт", f"ANCHORS (ВВП, ИПЦ, факт зарплат), SCENARIOS (строки {SQ_FIRST}–{SQ_LAST - 1}: минимальная зарплата, повышения военным и "
-             f"бюджетникам, миграция, мобилизация по кварталам, декабрьская премия; строки {SL.Y['SH_MIGR']}–{SL.Y['SH_GUEST']}, {SL.DESHADOW}), COEFS (WQ_, UQ_, SEAS_, DEC_)")
-add("Пишет", "ANCHORS: EMPL, UNEMP, WAGE_NOM по кварталам; годовые итоги (раздел 4) — в B2 (доходы), B3 (зарплата), B8 (занятость)")
+add("Берёт", f"Ключевые_кв (ВВП, ИПЦ, факт зарплат), Сценарии (строки {SQ_FIRST}–{SQ_LAST - 1}: минимальная зарплата, повышения военным и "
+             f"бюджетникам, миграция, мобилизация по кварталам, декабрьская премия; строки {SL.Y['SH_MIGR']}–{SL.Y['SH_GUEST']}, {SL.DESHADOW}), Коэффициенты (WQ_, UQ_, SEAS_, DEC_)")
+add("Пишет", "Ключевые_кв: EMPL, UNEMP, WAGE_NOM по кварталам; годовые итоги (раздел 4) — в B2 (доходы), B3 (зарплата), B8 (занятость)")
 add("Статус", "версия 2 (2026-10-25): кварталы")
 add("Как читать", "Каждый квартал сравнивается с тем же кварталом прошлого года (г/г); уровень = тот же квартал прошлого "
                   "года × (1 + рост). Так сезонность (летом больше работы в агро, в декабре премии и «13-я зарплата», "
@@ -123,23 +123,23 @@ add("Как читать", "Каждый квартал сравнивается
 add("")
 add("1. Драйверы")
 add(*H)
-line("GDP_G", "Рост реального ВВП", "% г/г", lambda c: f"=(ANCHORS!{ANCH[COLS.index(c)]}5/ANCHORS!{ANCH4[COLS.index(c)]}5-1)*100", "ANCHORS, строка 5")
-line("CPI", "ИПЦ", "% г/г", lambda c: f"=ANCHORS!{ANCH[COLS.index(c)]}10", "ANCHORS, строка 10 (B3, блоки НБУ)")
+line("GDP_G", "Рост реального ВВП", "% г/г", lambda c: f"=(Ключевые_кв!{ANCH[COLS.index(c)]}5/Ключевые_кв!{ANCH4[COLS.index(c)]}5-1)*100", "Ключевые_кв, строка 5")
+line("CPI", "ИПЦ", "% г/г", lambda c: f"=Ключевые_кв!{ANCH[COLS.index(c)]}10", "Ключевые_кв, строка 10 (B3, блоки НБУ)")
 line("CPI_L", "ИПЦ четырёх прошлых кварталов", "среднее, % г/г",
-     lambda c: f"=AVERAGE(ANCHORS!{ANCH4[COLS.index(c)]}10:{col(idx(ANCH[COLS.index(c)]) - 1)}10)", "индексация по прошлой инфляции")
-flow = lambda p, annual_row: lambda c: (0 if year(c) == "2025" else f"=SCENARIOS!{YEAR_SC[year(c)]}{annual_row}/4"
-                                         if c not in SCQ else f"=SCENARIOS!{SCQ[c]}{ACT[p]}")
+     lambda c: f"=AVERAGE(Ключевые_кв!{ANCH4[COLS.index(c)]}10:{col(idx(ANCH[COLS.index(c)]) - 1)}10)", "индексация по прошлой инфляции")
+flow = lambda p, annual_row: lambda c: (0 if year(c) == "2025" else f"=Сценарии!{YEAR_SC[year(c)]}{annual_row}/4"
+                                         if c not in SCQ else f"=Сценарии!{SCQ[c]}{ACT[p]}")
 line("MIGR", "Чистая миграция украинцев", "тыс. человек за квартал", flow("MIGR", SL.Y["MIGR"]),
-     f"2026Q1–Q2: годовая (строка {SL.Y['MIGR']}) / 4; дальше SCENARIOS строки {SROW['MIGR']}–{ACT['MIGR']}")
-line("MOB", "Мобилизация (чистый отток)", "тыс. человек за квартал", flow("MOB", SL.Y["MOB"]), f"SCENARIOS строки {SROW['MOB']}–{ACT['MOB']}")
-line("GUEST", "Чистый приток иностранных рабочих", "тыс. человек за квартал", flow("GUEST", SL.Y["GUEST"]), f"SCENARIOS строки {SROW['GUEST']}–{ACT['GUEST']}")
+     f"2026Q1–Q2: годовая (строка {SL.Y['MIGR']}) / 4; дальше Сценарии строки {SROW['MIGR']}–{ACT['MIGR']}")
+line("MOB", "Мобилизация (чистый отток)", "тыс. человек за квартал", flow("MOB", SL.Y["MOB"]), f"Сценарии строки {SROW['MOB']}–{ACT['MOB']}")
+line("GUEST", "Чистый приток иностранных рабочих", "тыс. человек за квартал", flow("GUEST", SL.Y["GUEST"]), f"Сценарии строки {SROW['GUEST']}–{ACT['GUEST']}")
 line("MIL_N", "Численность военных", "тыс. человек, среднее за квартал",
-     lambda c: f"={QC('MIL', 'N_2025')}" if COLS.index(c) < FACT else f"=SCENARIOS!{SCQ[c]}{ACT['MILN']}",
-     f"до 2026Q2 — оценка COEFS MIL_N_2025 (ЗСУ 880–990 тыс. плюс НГУ и ГПСУ); дальше SCENARIOS строки {SROW['MILN']}–{ACT['MILN']}")
+     lambda c: f"={QC('MIL', 'N_2025')}" if COLS.index(c) < FACT else f"=Сценарии!{SCQ[c]}{ACT['MILN']}",
+     f"до 2026Q2 — оценка Коэффициенты MIL_N_2025 (ЗСУ 880–990 тыс. плюс НГУ и ГПСУ); дальше Сценарии строки {SROW['MILN']}–{ACT['MILN']}")
 line("DEMOB", "Демобилизованные", "сокращение численности военных за квартал",
      lambda c: f"=MAX(0;{prev(c)}{r['MIL_N']}-{c}{r['MIL_N']})", "тыс. человек; возвращаются в рабочую силу (раздел 2)", COLS[1:])
-line("SH_MIGR", "Доля мигрантов в рабочей силе", "доля", lambda c: f"=SCENARIOS!{YEAR_SC[year(c)]}{SL.Y['SH_MIGR']}", f"SCENARIOS строка {SL.Y['SH_MIGR']}", nf)
-line("SH_GUEST", "Доля иностранных рабочих в рабочей силе", "доля", lambda c: f"=SCENARIOS!{YEAR_SC[year(c)]}{SL.Y['SH_GUEST']}", f"SCENARIOS строка {SL.Y['SH_GUEST']}", nf)
+line("SH_MIGR", "Доля мигрантов в рабочей силе", "доля", lambda c: f"=Сценарии!{YEAR_SC[year(c)]}{SL.Y['SH_MIGR']}", f"Сценарии строка {SL.Y['SH_MIGR']}", nf)
+line("SH_GUEST", "Доля иностранных рабочих в рабочей силе", "доля", lambda c: f"=Сценарии!{YEAR_SC[year(c)]}{SL.Y['SH_GUEST']}", f"Сценарии строка {SL.Y['SH_GUEST']}", nf)
 add("")
 add("2. Рабочая сила, безработица, занятость")
 add(*H)
@@ -147,28 +147,28 @@ line("LF_SA", "Рабочая сила без сезонности", "прошл
      lambda c: LF_2025 if year(c) == "2025" else
      f"={prev(c)}{len(rows) + 1}+{c}{r['SH_MIGR']}*{c}{r['MIGR']}+{c}{r['SH_GUEST']}*{c}{r['GUEST']}-{c}{r['MOB']}"
      f"+{QC('MIL', 'DEMOB_LF')}*{c}{r['DEMOB']}",
-     "тыс. человек; 2025 — оценка (официальной нет); демобилизованные × COEFS MIL_DEMOB_LF")
+     "тыс. человек; 2025 — оценка (официальной нет); демобилизованные × Коэффициенты MIL_DEMOB_LF")
 line("SUPPLY", "Изменение рабочей силы", "% г/г", lambda c: f"=({c}{r['LF_SA']}/{prev(c, 4)}{r['LF_SA']}-1)*100", "", nf)
-line("SEAS_LF", "Сезонность рабочей силы", "COEFS SEAS_LF", lambda c: f"={SEAS('LF', c)}", "агросектор: летом больше")
+line("SEAS_LF", "Сезонность рабочей силы", "Коэффициенты SEAS_LF", lambda c: f"={SEAS('LF', c)}", "агросектор: летом больше")
 line("LF", "Рабочая сила", "без сезонности × сезонность", lambda c: f"={c}{r['LF_SA']}*{c}{r['SEAS_LF']}", "тыс. человек")
 line("DU_O", "Изменение безработицы", f"{qk('UQ', 'const')} {qk('UQ', 'GDP')} × рост ВВП + {num(0.5, 1)} × изменение рабочей силы",
      lambda c: f"={QC('UQ', 'const')}+{QC('UQ', 'GDP')}*{c}{r['GDP_G']}+{C('U', 'SUPPLY')}*{c}{r['SUPPLY']}",
-     "п.п. г/г; закон Оукена по кварталам, COEFS UQ_", nf)
-line("SEAS_U", "Сезонность безработицы", "COEFS SEAS_U, п.п.", lambda c: f"={SEAS('U', c)}", "зимой выше")
+     "п.п. г/г; закон Оукена по кварталам, Коэффициенты UQ_", nf)
+line("SEAS_U", "Сезонность безработицы", "Коэффициенты SEAS_U, п.п.", lambda c: f"={SEAS('U', c)}", "зимой выше")
 line("UNEMP", "Уровень безработицы", "тот же квартал прошлого года + изменение, не ниже 6% + сезонность",
      lambda c: f"={num(U25, 1)}+{c}{r['SEAS_U']}" if year(c) == "2025" else
      f"=MAX({C('U', 'MIN')}+{c}{r['SEAS_U']};{prev(c, 4)}{len(rows) + 1}+{c}{r['DU_O']})+{c}§LU§-{prev(c, 4)}§LU§",
-     "%; 2025 — оценка НБУ 11,5 + сезонность; нижняя граница COEFS!E51; + изменение г/г от увольнений с простоя (раздел 6)")
+     "%; 2025 — оценка НБУ 11,5 + сезонность; нижняя граница Коэффициенты!E51; + изменение г/г от увольнений с простоя (раздел 6)")
 line("EMPL", "Занятые", "рабочая сила × (1 − безработица)", lambda c: f"={c}{r['LF']}*(1-{c}{r['UNEMP']}/100)", "тыс. человек")
 line("EMPL_G", "Рост занятости", "% г/г", lambda c: f"=({c}{r['EMPL']}/{prev(c, 4)}{r['EMPL']}-1)*100", "", nf)
 line("PROD", "Рост производительности труда", "ВВП / занятые, % г/г",
-     lambda c: f"=((1+{c}{r['GDP_G']}/100)/(1+{c}{r['EMPL_G']}/100)-1)*100", "проверка на листе CHECKS", nf)
+     lambda c: f"=((1+{c}{r['GDP_G']}/100)/(1+{c}{r['EMPL_G']}/100)-1)*100", "проверка на листе Проверки", nf)
 add("")
-add(f"3. Зарплата по факторам: ориентиры SCENARIOS (строки {SROW['MINW']}–{ACT['CIV']}), коэффициенты COEFS (WQ_)")
+add(f"3. Зарплата по факторам: ориентиры Сценарии (строки {SROW['MINW']}–{ACT['CIV']}), коэффициенты Коэффициенты (WQ_)")
 add(*H)
 line("MINW", "Минимальная зарплата", "грн в месяц, средняя за квартал",
-     lambda c: hist_minw[COLS.index(c)] if COLS.index(c) < FACT else f"=SCENARIOS!{SCQ[c]}{ACT['MINW']}",
-     "факт по датам повышений; дальше SCENARIOS")
+     lambda c: hist_minw[COLS.index(c)] if COLS.index(c) < FACT else f"=Сценарии!{SCQ[c]}{ACT['MINW']}",
+     "факт по датам повышений; дальше Сценарии")
 line("MINW_G", "Рост минимальной зарплаты", "% г/г",
      lambda c: round(float(x.loc[QS[COLS.index(c)], "MINW"]), 1) if year(c) == "2025" else
      f"=({c}{r['MINW']}/{prev(c, 4)}{r['MINW']}-1)*100")
@@ -176,32 +176,32 @@ for p, name, hist, note in [
         ("MIL", "военных (ставки)", HIST_MIL, "2026: ставки не менялись (сверено 25.10.2026, thepage.ua «Зарплата військових з 1 травня 2026»); рост фонда госбюджета +18% в 1 п/г — от численности и контрактов «18–24», не от ставок"),
         ("CIV", "гражданских бюджетников", HIST_CIV, "2026Q1: учителя +30% с 1 января (МОН), соцработники — коэфф. 2,5 к окладу, врачи первичного звена до 35 тыс. грн; +22% по всем гражданским — оценка Claude по весам (сверено 25.10.2026)")]:
     line(f"{p}_UP", f"Повышение оплаты {name}", "% к прошлому кварталу",
-         lambda c, h=hist, p=p: h[COLS.index(c)] if COLS.index(c) < FACT else f"=SCENARIOS!{SCQ[c]}{ACT[p]}",
-         note + "; дальше SCENARIOS")
+         lambda c, h=hist, p=p: h[COLS.index(c)] if COLS.index(c) < FACT else f"=Сценарии!{SCQ[c]}{ACT[p]}",
+         note + "; дальше Сценарии")
     line(f"{p}_IDX", f"Уровень оплаты {name}", "индекс, 2025Q1 = 100",
          lambda c, p=p: 100 if c == COLS[0] else f"={prev(c)}{len(rows) + 1}*(1+{c}{r[p + '_UP']}/100)")
     line(f"{p}_G", f"Рост оплаты {name}", "% г/г", lambda c, p=p: f"=({c}{r[p + '_IDX']}/{prev(c, 4)}{r[p + '_IDX']}-1)*100", "", nf)
 line("MIL_INT", "Боевые выплаты", "доля от уровня войны, 0–1",
-     lambda c: 1 if COLS.index(c) < FACT else f"=SCENARIOS!{SCQ[c]}{ACT['MILINT']}",
-     f"1 — как во время боёв; после прекращения огня падает; SCENARIOS строки {SROW['MILINT']}–{ACT['MILINT']}")
+     lambda c: 1 if COLS.index(c) < FACT else f"=Сценарии!{SCQ[c]}{ACT['MILINT']}",
+     f"1 — как во время боёв; после прекращения огня падает; Сценарии строки {SROW['MILINT']}–{ACT['MILINT']}")
 line("MIL_PAY", "Выплата на одного военного", "ставки × (1 − доля боевых × (1 − боевые выплаты))",
      lambda c: f"={c}{r['MIL_IDX']}*(1-{QC('MIL', 'COMBAT_SH')}*(1-{c}{r['MIL_INT']}))",
-     "индекс, 2025Q1 = 100; доля боевых COEFS MIL_COMBAT_SH")
+     "индекс, 2025Q1 = 100; доля боевых Коэффициенты MIL_COMBAT_SH")
 line("MIL_FUND", "Фонд довольствия военных", "тот же квартал год назад × численность × выплата",
      lambda c: f"={WC('MIL_CB')}*{hist_cb[COLS.index(c)]}" if COLS.index(c) < FACT else
      f"={prev(c, 4)}{len(rows) + 1}*({c}{r['MIL_N']}/{prev(c, 4)}{r['MIL_N']})*({c}{r['MIL_PAY']}/{prev(c, 4)}{r['MIL_PAY']})",
-     "млн грн за квартал; до 2026Q2 — доля военных COEFS W_MIL_CB × фонд оплаты труда сводного бюджета (Казначейство)")
+     "млн грн за квартал; до 2026Q2 — доля военных Коэффициенты W_MIL_CB × фонд оплаты труда сводного бюджета (Казначейство)")
 line("MIL_FUND_G", "Рост фонда довольствия военных", "% г/г",
      lambda c: f"=({c}{r['MIL_FUND']}/{prev(c, 4)}{r['MIL_FUND']}-1)*100", "", nf)
 line("PUB_G", "Рост оплаты в госсекторе для уравнения зарплат", f"{num(0.7, 1)} × ставки военных + {num(0.3, 1)} × гражданские",
      lambda c: hist_pub[COLS.index(c)] if COLS.index(c) < FACT else
      f"={WC('MIL_CB')}*{c}{r['MIL_G']}+(1-{WC('MIL_CB')})*{c}{r['CIV_G']}",
-     "% г/г; до 2026Q2 — факт Казначейства; доля военных COEFS W_MIL_CB. Ставки, а не фонд: сокращение армии и боевых "
+     "% г/г; до 2026Q2 — факт Казначейства; доля военных Коэффициенты W_MIL_CB. Ставки, а не фонд: сокращение армии и боевых "
      "уже идёт в доходы (раздел 4, MIL_REAL) и в рабочую силу (DEMOB), иначе учли бы дважды")
 line("DU_W", "Изменение безработицы для зарплат", "закон Оукена на ВВП год назад + изменение рабочей силы",
      lambda c: f"={QC('UQ', 'const')}+{QC('UQ', 'GDP')}*{prev(c, 4)}{r['GDP_G']}+{C('U', 'SUPPLY')}*{c}{r['SUPPLY']}",
      "п.п.; без ВВП текущего квартала: нет циклической ссылки", nf)
-line("DESH", "Детенизация", f"SCENARIOS строка {SL.DESHADOW}, п.п. к росту г/г", lambda c: f"=SCENARIOS!{YEAR_SC[year(c)]}{SL.DESHADOW}", "не новый доход", nf)
+line("DESH", "Детенизация", f"Сценарии строка {SL.DESHADOW}, п.п. к росту г/г", lambda c: f"=Сценарии!{YEAR_SC[year(c)]}{SL.DESHADOW}", "не новый доход", nf)
 line("NW_F", "Рост номинальной зарплаты по факторам",
      f"{qk('WQ', 'const')} + {qk('WQ', 'CPI_L')} × ИПЦ прошлых кварталов + {qk('WQ', 'MINW')} × минимальная + "
      f"{qk('WQ', 'PUB')} × фонд госбюджета {qk('WQ', 'DU')} × изменение безработицы + детенизация",
@@ -210,26 +210,26 @@ line("NW_F", "Рост номинальной зарплаты по фактор
      "% г/г; 2026Q1–Q2 — проверка модели на факте", nf)
 line("ADJ", "Поправка на ошибку уравнения", "факт г/г − по факторам; дальше × затухание",
      lambda c: f"={c}{len(rows) + 4}-{c}{r['NW_F']}" if c == ADJ_C else f"={prev(c)}{len(rows) + 1}*{QC('WQ', 'RHO')}",
-     f"п.п.; ошибка в {QS[COLS.index(ADJ_C)]} переносится вперёд и затухает (COEFS WQ_RHO)", COLS[COLS.index(ADJ_C):])
+     f"п.п.; ошибка в {QS[COLS.index(ADJ_C)]} переносится вперёд и затухает (Коэффициенты WQ_RHO)", COLS[COLS.index(ADJ_C):])
 line("DEC_P", "Декабрьская премия", "декабрь к тренду ноябрь–январь, %",
-     lambda c: round(DEC["last"], 1) if c == "G" else f"=SCENARIOS!{SCQ[c]}{ACT['DEC']}",
-     f"премии, «13-я зарплата», помощь; {DEC['last_year']} — факт; дальше SCENARIOS. История: COEFS DEC_",
+     lambda c: round(DEC["last"], 1) if c == "G" else f"=Сценарии!{SCQ[c]}{ACT['DEC']}",
+     f"премии, «13-я зарплата», помощь; {DEC['last_year']} — факт; дальше Сценарии. История: Коэффициенты DEC_",
      [c for c in COLS[3:] if qn(c) == "4"])
 dec_adj = lambda c: f"*(1+{c}{r['DEC_P']}/300)/(1+{prev(c, 4)}{r['DEC_P']}/300)" if qn(c) == "4" else ""
 line("WAGE", "Средняя номинальная зарплата", "факт; дальше тот же квартал прошлого года × (1 + рост); 4 кв. × смена премии / 3; "
      "× изменение потерь от простоя (раздел 6)",
-     lambda c: f"=ANCHORS!{ANCH[COLS.index(c)]}20" if COLS.index(c) < FACT else round(NOW["value"], 1) if c == NOW_C else
+     lambda c: f"=Ключевые_кв!{ANCH[COLS.index(c)]}20" if COLS.index(c) < FACT else round(NOW["value"], 1) if c == NOW_C else
      f"={prev(c, 4)}{len(rows) + 1}*(1+({c}{r['NW_F']}+{c}{r['ADJ']})/100){dec_adj(c)}*(1-{c}§WL§/100)/(1-{prev(c, 4)}§WL§/100)",
-     "грн в месяц; идёт в ANCHORS, строка 20. Декабрь — треть 4 кв., поэтому премия двигает квартал на треть"
+     "грн в месяц; идёт в Ключевые_кв, строка 20. Декабрь — треть 4 кв., поэтому премия двигает квартал на треть"
      + (f". {NOW['q']}: факт {', '.join(NOW['fact_months'])}; "
         + ", ".join(f"{m} = прошлый месяц × (1 + {num(v, 2)}%), медиана этого месяца" for m, v in NOW["filled"].items())
         if NOW_C else ""))
 line("WAGE_G", "Рост номинальной зарплаты", "% г/г",
-     lambda c: f"=({c}{r['WAGE']}/ANCHORS!{ANCH4[COLS.index(c)]}20-1)*100" if year(c) == "2025" else
+     lambda c: f"=({c}{r['WAGE']}/Ключевые_кв!{ANCH4[COLS.index(c)]}20-1)*100" if year(c) == "2025" else
      f"=({c}{r['WAGE']}/{prev(c, 4)}{r['WAGE']}-1)*100", "с учётом факта")
 line("SEAS_W", "Сезонность зарплаты", "квартал / среднее за год",
      lambda c: f"={c}{r['WAGE']}/AVERAGE({COLS[COLS.index(c) // 4 * 4]}{r['WAGE']}:{COLS[COLS.index(c) // 4 * 4 + 3]}{r['WAGE']})",
-     "1 кв. ниже, 4 кв. выше (декабрь); средняя 2011–2025 — COEFS SEAS_WAGE")
+     "1 кв. ниже, 4 кв. выше (декабрь); средняя 2011–2025 — Коэффициенты SEAS_WAGE")
 line("RW", "Рост реальной зарплаты", "% г/г", lambda c: f"=((1+{c}{r['WAGE_G']}/100)/(1+{c}{r['CPI']}/100)-1)*100")
 add("")
 add("4. Годовые итоги: в B2 (доходы), B3 (зарплата), B8 (занятость)")
@@ -237,8 +237,8 @@ add("Код", "Показатель", "Как считается", 2025, 2026, 2
 Y = ["D", "E", "F", "G"]
 yq = lambda i, code: f"{COLS[4 * i]}{r[code]}:{COLS[4 * i + 3]}{r[code]}"
 yline = lambda code, name, eq, f, comment="", first=0: add(code, name, eq, *[f(i) if i >= first else "" for i in range(4)], comment)
-yline("Y_GDP", "Рост реального ВВП", "B1_REAL", lambda i: f"=B1_REAL!{Y[i]}31")
-yline("Y_CPI", "ИПЦ, средний за год", "B3_PRICES", lambda i: f"=B3_PRICES!{Y[i]}20")
+yline("Y_GDP", "Рост реального ВВП", "Б1_Производство", lambda i: f"=Б1_Производство!{Y[i]}31")
+yline("Y_CPI", "ИПЦ, средний за год", "Б3_Цены", lambda i: f"=Б3_Цены!{Y[i]}20")
 yline("Y_LF", "Рабочая сила", "среднее кварталов", lambda i: f"=AVERAGE({yq(i, 'LF')})", "тыс. человек")
 yline("Y_UNEMP", "Уровень безработицы", "среднее кварталов", lambda i: f"=AVERAGE({yq(i, 'UNEMP')})", "%")
 yline("Y_EMPL", "Занятые", "среднее кварталов", lambda i: f"=AVERAGE({yq(i, 'EMPL')})", "тыс. человек")
@@ -247,11 +247,11 @@ yline("Y_PROD", "Рост производительности труда", "В�
       lambda i: f"=((1+{Y[i]}{r['Y_GDP']}/100)/(1+{Y[i]}{r['Y_EMPL_G']}/100)-1)*100", "", 1)
 yline("Y_WAGE", "Средняя номинальная зарплата", "среднее кварталов", lambda i: f"=AVERAGE({yq(i, 'WAGE')})", "грн в месяц")
 yline("Y_WAGE_G", "Рост номинальной зарплаты", "с учётом факта",
-      lambda i: f"=({Y[i]}{r['Y_WAGE']}/AVERAGE(ANCHORS!AR20:AU20)-1)*100" if i == 0 else
+      lambda i: f"=({Y[i]}{r['Y_WAGE']}/AVERAGE(Ключевые_кв!AR20:AU20)-1)*100" if i == 0 else
       f"=({Y[i]}{r['Y_WAGE']}/{Y[i - 1]}{r['Y_WAGE']}-1)*100", "по отчётности (с детенизацией)")
 yline("Y_RW", "Рост реальной зарплаты", "номинальная / ИПЦ",
       lambda i: f"=((1+{Y[i]}{r['Y_WAGE_G']}/100)/(1+{Y[i]}{r['Y_CPI']}/100)-1)*100", "по отчётности")
-yline("Y_DESH", "Детенизация", f"SCENARIOS строка {SL.DESHADOW}", lambda i: f"=SCENARIOS!{'LMN'[i - 1]}{SL.DESHADOW}", "п.п.", 1)
+yline("Y_DESH", "Детенизация", f"Сценарии строка {SL.DESHADOW}", lambda i: f"=Сценарии!{'LMN'[i - 1]}{SL.DESHADOW}", "п.п.", 1)
 yline("WAGE_ECON", "Рост зарплаты без детенизации", "рост − детенизация",
       lambda i: f"={Y[i]}{r['Y_WAGE_G']}-{Y[i]}{r['Y_DESH']}" if i else f"={Y[i]}{r['Y_WAGE_G']}", "идёт в B3")
 yline("RW_ECON", "Рост реальной зарплаты без детенизации", "/ ИПЦ",
@@ -262,7 +262,7 @@ yline("MIL_REAL", "Рост реального фонда довольствия
 yline("MIL_C", "Доходы военных для потребления", "(1 − сбережения) × (половина этого года + половина прошлого)",
       lambda i: f"=(1-{QC('MIL', 'SAVE')})*" + (f"{Y[i]}{r['MIL_REAL']}" if i == 1 else
                 f"(0,5*{Y[i]}{r['MIL_REAL']}+0,5*{Y[i - 1]}{r['MIL_REAL']})"),
-      "семьи сглаживают падение: сбережения военных (депозиты) и выплаты при демобилизации; COEFS MIL_SAVE", 1)
+      "семьи сглаживают падение: сбережения военных (депозиты) и выплаты при демобилизации; Коэффициенты MIL_SAVE", 1)
 yline("CIV_BILL", "Рост реального гражданского фонда зарплат", "(1 + реальная зарплата) × (1 + рост рабочей силы) − 1",
       lambda i: f"=((1+{Y[i]}{r['RW_ECON']}/100)*{Y[i]}{r['Y_LF']}/{Y[i - 1]}{r['Y_LF']}-1)*100",
       "без детенизации; рабочая сила, а не занятость: занятость зависит от ВВП того же года (была бы циклическая ссылка через B2)", 1)
@@ -276,7 +276,7 @@ QQ_C = COLS[COLS.index(ADJ_C) if NOW_C else FACT:]  # forecast quarters, the now
 line("QQ", "Зарплата к прошлому кварталу", "%", lambda c: f"=({c}{r['WAGE']}/{prev(c)}{r['WAGE']}-1)*100",
      "4 кв. — премии, 1 кв. — откат, 2 кв. — отпускные и квартальные премии", COLS[1:])
 for k, name in [("LO", "Нижняя граница коридора"), ("HI", "Верхняя граница коридора")]:
-    line(f"QQ_{k}", name, f"COEFS QQW_{k}: {'10' if k == 'LO' else '90'}-й процентиль 2011–2025",
+    line(f"QQ_{k}", name, f"Коэффициенты QQW_{k}: {'10' if k == 'LO' else '90'}-й процентиль 2011–2025",
          lambda c, k=k: f"={QC('QQW', f'{k}_Q{qn(c)}')}", "без 2022Q1–2023Q1")
 line("QQ_CHK", "Статус", "в коридоре — OK",
      lambda c: f'=IF(AND({c}{r["QQ"]}>={c}{r["QQ_LO"]};{c}{r["QQ"]}<={c}{r["QQ_HI"]});"OK";"ВНИМАНИЕ")',
@@ -318,22 +318,22 @@ IDLE = [("MET_EMP", 160, "тыс. человек", "Металлургия и ж
         ("LAYOFF", 0.3, "доля", "Часть простаивающих, уволенных после двух кварталов простоя; возвращаются, когда загрузка растёт. "
          "Оценка Claude")]
 IROW = {k: IDLE_FIRST + i for i, (k, *_) in enumerate(IDLE)}
-IC = lambda k: f"COEFS!$E${IROW[k]}"
-out[f"COEFS!A{IDLE_FIRST}:L{IDLE_FIRST + len(IDLE) - 1}"] = [
+IC = lambda k: f"Коэффициенты!$E${IROW[k]}"
+out[f"Коэффициенты!A{IDLE_FIRST}:L{IDLE_FIRST + len(IDLE) - 1}"] = [
     [f"IDLE_{k}", "B4", "IDLE", k, v, "", "", "2025", "оценка", "", "2026-10-28", f"{note} ({unit})"] for k, v, unit, note in IDLE]
-B1C = lambda c: col(idx("AV") + COLS.index(c))  # B1_REAL quarter columns: AV = 2025Q1
+B1C = lambda c: col(idx("AV") + COLS.index(c))  # Б1_Производство quarter columns: AV = 2025Q1
 add("")
 add("6. Простой и увольнения: металлургия, руда, порты")
 add(*H)
-line("IDLE_MET", "Простой металлургии и ГОКов", "1 − загрузка (B1_REAL строка 117) / 100",
-     lambda c: f"=MAX(0;1-B1_REAL!{B1C(c)}117/100)", "доля мощностей")
-line("IDLE_PORT", "Простой портов", "1 − порты квартала / 2025 (B1_REAL строка 116)",
-     lambda c: f"=MAX(0;1-B1_REAL!{B1C(c)}116/AVERAGE(B1_REAL!$AV$116:$AY$116))", "доля")
+line("IDLE_MET", "Простой металлургии и ГОКов", "1 − загрузка (Б1_Производство строка 117) / 100",
+     lambda c: f"=MAX(0;1-Б1_Производство!{B1C(c)}117/100)", "доля мощностей")
+line("IDLE_PORT", "Простой портов", "1 − порты квартала / 2025 (Б1_Производство строка 116)",
+     lambda c: f"=MAX(0;1-Б1_Производство!{B1C(c)}116/AVERAGE(Б1_Производство!$AV$116:$AY$116))", "доля")
 line("IDLE_N", "Простаивают", "занятые × простой", lambda c: f"={IC('MET_EMP')}*{c}{r['IDLE_MET']}+{IC('PORT_EMP')}*{c}{r['IDLE_PORT']}",
-     "тыс. человек; COEFS IDLE_MET_EMP, IDLE_PORT_EMP")
+     "тыс. человек; Коэффициенты IDLE_MET_EMP, IDLE_PORT_EMP")
 line("LAYOFF_N", "Уволены после простоя", "доля × меньшее из простаивающих двух прошлых кварталов",
      lambda c: 0 if COLS.index(c) < 2 else f"={IC('LAYOFF')}*MIN({prev(c)}{r['IDLE_N']};{prev(c, 2)}{r['IDLE_N']})",
-     "тыс. человек; COEFS IDLE_LAYOFF")
+     "тыс. человек; Коэффициенты IDLE_LAYOFF")
 line("IDLE_PAID", "Получают оплату простоя", "простаивают − уволены", lambda c: f"=MAX(0;{c}{r['IDLE_N']}-{c}{r['LAYOFF_N']})", "тыс. человек")
 line("WAGE_LOSS", "Потери средней зарплаты от простоя", "получают × (1 − 2/3) × зарплата отрасли к средней / работники в статистике",
      lambda c: f"={c}{r['IDLE_PAID']}*(1-{IC('PAY')})*{IC('WRATIO')}/{IC('WAGE_EMP')}*100",
@@ -345,24 +345,24 @@ for row in rows:  # fill the forward references of UNEMP and WAGE
         if isinstance(v, str) and "§" in v:
             row[j] = v.replace("§LU§", str(r["LAYOFF_U"])).replace("§WL§", str(r["WAGE_LOSS"]))
 ROWS = r
-out[f"B4_LABOUR!A1:T{len(rows)}"] = rows
-YC = {"2026": "O", "2027": "P", "2028": "Q"}  # CHECKS year columns
-out["CHECKS!A33:Q35"] = [
+out[f"Б4_Труд!A1:T{len(rows)}"] = rows
+YC = {"2026": "O", "2027": "P", "2028": "Q"}  # Проверки year columns
+out["Проверки!A33:Q35"] = [
     ["Логика динамики"],
-    ["Зарплата: квартал к прошлому кварталу в коридоре истории", "Число кварталов вне коридора 10–90% (2011–2025), B4_LABOUR раздел 5; не выше порога", 0]
-    + [""] * 11 + [f'=COUNTIF(B4_LABOUR!{yc[0]}{r["QQ_CHK"]}:{yc[-1]}{r["QQ_CHK"]};"ВНИМАНИЕ")' if yc else ""
+    ["Зарплата: квартал к прошлому кварталу в коридоре истории", "Число кварталов вне коридора 10–90% (2011–2025), Б4_Труд раздел 5; не выше порога", 0]
+    + [""] * 11 + [f'=COUNTIF(Б4_Труд!{yc[0]}{r["QQ_CHK"]}:{yc[-1]}{r["QQ_CHK"]};"ВНИМАНИЕ")' if yc else ""
                    for yc in ([c for c in QQ_C if year(c) == y] for y in ["2026", "2027", "2028"])],
     ["  статус", "", ""] + [""] * 11 + [f'=IF({YC[y]}34="";"нет данных";IF({YC[y]}34<=$C$34;"OK";"ВНИМАНИЕ"))' for y in ["2026", "2027", "2028"]],
 ]
 
-# links: annual results to other blocks, quarters to ANCHORS
-out["B2_DEMAND!E14:H14"] = [[f"=B4_LABOUR!{c}{r['INCOME']}" for c in "EFG"] + ["из B4_LABOUR: зарплата без детенизации и довольствие военных"]]
-out["B3_PRICES!E12:H12"] = [[f"=B4_LABOUR!{c}{r['WAGE_ECON']}" for c in "EFG"] + ["из B4_LABOUR: с учётом факта, без детенизации"]]
-out["B8_CAPACITY!E12:G12"] = [[f"=B4_LABOUR!{c}{r['Y_EMPL_G']}" for c in "EFG"]]
-out["ANCHORS!AV18:BK19"] = [[f"=B4_LABOUR!{c}{r['EMPL']}" for c in COLS], [f"=B4_LABOUR!{c}{r['UNEMP']}" for c in COLS]]
-out["ANCHORS!BB20:BK20"] = [[f"=B4_LABOUR!{c}{r['WAGE']}" for c in fc]]
+# links: annual results to other blocks, quarters to Ключевые_кв
+out["Б2_Спрос!E14:H14"] = [[f"=Б4_Труд!{c}{r['INCOME']}" for c in "EFG"] + ["из Б4_Труд: зарплата без детенизации и довольствие военных"]]
+out["Б3_Цены!E12:H12"] = [[f"=Б4_Труд!{c}{r['WAGE_ECON']}" for c in "EFG"] + ["из Б4_Труд: с учётом факта, без детенизации"]]
+out["Б8_Мощности!E12:G12"] = [[f"=Б4_Труд!{c}{r['Y_EMPL_G']}" for c in "EFG"]]
+out["Ключевые_кв!AV18:BK19"] = [[f"=Б4_Труд!{c}{r['EMPL']}" for c in COLS], [f"=Б4_Труд!{c}{r['UNEMP']}" for c in COLS]]
+out["Ключевые_кв!BB20:BK20"] = [[f"=Б4_Труд!{c}{r['WAGE']}" for c in fc]]
 
-# SCENARIOS: quarterly targets by scenario (written on a fresh frame only)
+# Сценарии: quarterly targets by scenario (written on a fresh frame only)
 QL = [f"={c}{SL.Q_HEAD}" for c in "CDEFGHIJKL"]
 qyear = dict(zip("CDEFGHIJKL", ["2026"] * 2 + ["2027"] * 4 + ["2028"] * 4))
 ANN = {"Base": dict(zip(["2026", "2027", "2028"], "CDE")), "Pess": dict(zip(["2026", "2027", "2028"], "FGH")),
@@ -386,7 +386,7 @@ spec = {
     "GUEST": ("Чистый приток иностранных рабочих", "тыс. человек за квартал", None, f"По умолчанию годовая (строка {SL.Y['GUEST']}) / 4"),
     "DEC": ("Декабрьская премия", "% к тренду ноябрь–январь, только 4 кв.",
             [q4(12.0, 14.0, 12.0)],
-            f"История (COEFS DEC_): {num(DEC['pre'], 1)} в 2006–2015, {num(DEC['mid'], 1)} в 2016–2021, "
+            f"История (Коэффициенты DEC_): {num(DEC['pre'], 1)} в 2006–2015, {num(DEC['mid'], 1)} в 2016–2021, "
             f"{num(DEC['war'], 1)} в 2024–2025. Одна строка для всех сценариев (Андрей, 29.10.2026; значения Базы)"),
     "MILN": ("Численность военных", "тыс. человек, среднее за квартал",
              [[1000, 1000, 950, 900, 850, 800, 800, 800, 800, 800],
@@ -402,7 +402,7 @@ spec = {
                "Оценка Claude: 1 — выплаты как во время боёв; после прекращения огня часть надбавок остаётся (охрана линии, ротации)"),
 }
 annual_row = {p: SL.Y[p] for p in ("MIGR", "MOB", "GUEST")}
-srows = [["Рынок труда по кварталам: бюджетные ориентиры и потоки людей (B4_LABOUR)"],
+srows = [["Рынок труда по кварталам: бюджетные ориентиры и потоки людей (Б4_Труд)"],
          ["Параметр", "Единицы"] + QL + ["", "", "Источник"]]
 for p in PARAMS:
     name, unit, vals, src = spec[p]
@@ -413,12 +413,12 @@ for p in PARAMS:
         v = vals[k] if vals else [f"={ANN[sc][qyear[c]]}{annual_row[p]}/4" for c in "CDEFGHIJKL"]
         srows.append([f"{name} — {label}", unit] + v + ["", "", src if k == 0 else ""])
     srows.append([f"{name} — активный", unit] + choose(p))
-srows.append(["Как считается: B4_LABOUR сравнивает квартал с тем же кварталом прошлого года. Повышение — % к уровню прошлого "
+srows.append(["Как считается: Б4_Труд сравнивает квартал с тем же кварталом прошлого года. Повышение — % к уровню прошлого "
               "квартала в среднем за квартал (повышение с 1 сентября даёт треть в 3 кв., остальное в 4 кв.). "
               "Декабрьская премия меняет 4 кв. на треть своего изменения. Минимальная зарплата и декабрьская премия — одна строка для всех сценариев. Фонд военных = численность × выплата; сокращение "
               "численности — демобилизация, которая возвращает людей в рабочую силу. "
               "Годовые строки этих ориентиров убраны 29.10.2026: ввод только здесь, по кварталам."])
-out[f"SCENARIOS!A{SQ_FIRST}:O{SQ_FIRST + len(srows) - 1}"] = srows
+out[f"Сценарии!A{SQ_FIRST}:O{SQ_FIRST + len(srows) - 1}"] = srows
 if "--coefs" in sys.argv:
-    out = {k: v for k, v in out.items() if not k.startswith("SCENARIOS")}
+    out = {k: v for k, v in out.items() if not k.startswith("Сценарии")}
 json.dump(out, sys.stdout, ensure_ascii=False)

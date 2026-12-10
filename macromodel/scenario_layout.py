@@ -1,8 +1,8 @@
-"""Row numbers of the SCENARIOS sheet, kept in one place (layout of 2026-10-29).
+"""Row numbers of the Сценарии sheet, kept in one place (layout of 2026-10-29).
 
 Andrey asked (29.10) for the forecasts on top: first the annual ones, then the quarterly inputs, and the limits
 and logic checks at the bottom. The sheet was rearranged by moving whole blocks (formulas on other sheets followed
-the cells), and every payload takes its SCENARIOS rows from here, so a later move changes only this file.
+the cells), and every payload takes its Сценарии rows from here, so a later move changes only this file.
 
 Columns: annual blocks C:K by scenario (C:E Base, F:H Pessimistic, I:K Optimistic), L:N active, O source;
 quarterly blocks C:L = 2026Q3..2028Q4 (the main block: C = first half 2026, D:M = 2026Q3..2028Q4).
@@ -10,19 +10,19 @@ quarterly blocks C:L = 2026Q3..2028Q4 (the main block: C = first half 2026, D:M 
 The strike intensity on energy (old row 17 and its quarterly rows) was removed on 2026-10-29 at Andrey's request:
 hard to interpret and to estimate; the energy war is in the available capacity (row 17, GW). The same day the unused
 annual rows of minimum wage, military and civil budget pay went too (the quarterly labour block holds them).
-The annual Brent block (old rows 35-36) was removed the same day: B3_PRICES reads the quarterly Brent rows directly;
+The annual Brent block (old rows 35-36) was removed the same day: Б3_Цены reads the quarterly Brent rows directly;
 two blank rows were added above the quarterly block, so rows from 88 down did not move.
 Later that day (Andrey: no duplicates) the remaining annual blocks were folded into the annual table (rows 33-42):
 annual-only parameters are typed there, their quarterly rows were removed, and every row below moved up.
 Then (Andrey, 29.10: "убираем лишнее") the metallurgy level rows, the fuel helper rows (year-ago q/q, y/y and q/q results,
-now in B3_PRICES section 6) and the scenario copies of the minimum wage and the December bonus (one row for all
+now in Б3_Цены section 6) and the scenario copies of the minimum wage and the December bonus (one row for all
 scenarios) were deleted; rows below moved up by 3, 6, 9 and 12.
 """
 
 # ---- top: active scenario C3, last fact quarter C4, scenario names A8:A10 ----
 # annual table (rows 16-43): base C:E, pessimistic F:H, optimistic I:K, active L:N, source O.
 # Rows 16-32 as before; 33-39 annual-only inputs (one value a year, typed here: Andrey, 2026-10-29),
-# 40 metallurgy (formula over B8_CAPACITY); 24-29 and 41-43 external prices, typed here (since 2026-11-03).
+# 40 metallurgy (formula over Б8_Мощности); 24-29 and 41-43 external prices, typed here (since 2026-11-03).
 Y = {"CEASEFIRE": 16, "CAP": 17, "PORTS": 18, "FIN": 19, "DEF": 20, "MIGR": 21, "MOB": 22, "HARVEST": 23, "WHEAT": 24,
      "STEEL": 25, "TTF": 26, "EA_GDP": 27, "HICP": 28, "FED": 29, "GUEST": 30, "SH_MIGR": 31, "SH_GUEST": 32,
      "DESHADOW": 33, "PEACE_C": 34, "PEACE_I": 35, "RECON": 36, "WEATHER": 37, "AREA": 38, "EDU": 39,
@@ -52,11 +52,11 @@ GDP_Q, CPI_Q, FX_Q, RATE_Q = 89, 90, 91, 92
 NOM_Q = 93  # nominal GDP of a quarter with a Gosstat estimate, bn UAH (since 2026-12-10)
 TARIFF = 96  # utility tariff hikes by quarter (title 94)
 FUEL_HEAD = 99
-FUEL_QQ = 100  # the only fuel row: fuel prices q/q (input); y/y and the seasonality are computed in B3_PRICES section 6
-LABOUR = 103  # title of the quarterly labour block (B4_LABOUR); parameters from row 105
+FUEL_QQ = 100  # the only fuel row: fuel prices q/q (input); y/y and the seasonality are computed in Б3_Цены section 6
+LABOUR = 103  # title of the quarterly labour block (Б4_Труд); parameters from row 105
 DEF_FIN = 139  # partners' defence money through the balance of payments (off-budget, since 2026-12-10): title 139,
 DEF_FIN_ROWS = (140, 141, 142)  # Base / Pess / Opt, quarter columns C:L like the financing block
-DEF_FIN_ACT = 143  # active scenario; added to ANCHORS row 29 (B5 FINQ), not to B6 (budget)
+DEF_FIN_ACT = 143  # active scenario; added to Ключевые_кв row 29 (B5 FINQ), not to B6 (budget)
 
 # labour parameters: one row for all scenarios (Andrey, 29.10: minimum wage and December bonus) or Base/Pess/Opt/active
 LAB_PARAMS = ("MINW", "MIL", "CIV", "MIGR", "MOB", "GUEST", "DEC", "MILN", "MILINT")
@@ -71,5 +71,5 @@ LAB_NOTE = _r  # note row under the labour block
 
 # ---- bottom: limits and logic checks ----
 LIMITS = 137  # one line: count of warnings; the limits and logic checks live on sheet CHECKS_SHEET (since 2026-11-03)
-CHECKS_SHEET = "SCENARIO_CHECKS"
+CHECKS_SHEET = "Сценарии_проверки"
 CHECKS_GID = 28  # sheetId of CHECKS_SHEET, for the link in row LIMITS

@@ -1,4 +1,4 @@
-"""Row and column layout of the NOWCAST sheet (shared by nowcast_payload and b1_payload)."""
+"""Row and column layout of the Текущий_квартал sheet (shared by nowcast_payload and b1_payload)."""
 from macromodel.nowcast import BRIDGE, IND
 
 
@@ -18,9 +18,9 @@ FIRST_FC = "2026Q3"                                          # first quarter wit
 FC = [q for q in QUARTERS if q >= FIRST_FC]
 INDS = list(IND)
 SECTORS = list(BRIDGE)
-B1_ROW = {"A": 35, "B": 36, "C": 37, "D": 38, "F": 39, "G": 40, "H": 41}  # B1_REAL section 3 levels
-B1_ANNUAL = {s: r - 16 for s, r in B1_ROW.items()}                         # B1_REAL section 2 growth (rows 19..)
-B1_CORR = {"B": 126, "C": 127, "D": 128, "H": 129}                         # B1_REAL section 8 quarter corrections
+B1_ROW = {"A": 35, "B": 36, "C": 37, "D": 38, "F": 39, "G": 40, "H": 41}  # Б1_Производство section 3 levels
+B1_ANNUAL = {s: r - 16 for s, r in B1_ROW.items()}                         # Б1_Производство section 2 growth (rows 19..)
+B1_CORR = {"B": 126, "C": 127, "D": 128, "H": 129}                         # Б1_Производство section 8 quarter corrections
 
 # section 1: monthly, section 1 header row 5, rows 6..
 M_HDR = 5

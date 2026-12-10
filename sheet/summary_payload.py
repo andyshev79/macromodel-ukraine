@@ -1,8 +1,8 @@
-"""Build the SUMMARY sheet (indicators × quarters and years, one block per scenario) and SUMMARY_DATA.
+"""Build the Сводка sheet (indicators × quarters and years, one block per scenario) and Сводка_данные.
 
-The model computes one active scenario at a time (SCENARIOS!C3), so SUMMARY reads value
-snapshots of each scenario kept in SUMMARY_DATA. To refresh a scenario: set SCENARIOS!C3,
-paste values of ANCHORS!AR5:BK31 into SUMMARY_DATA!B{start} and ANNUAL!N5:R31 into V{start}
+The model computes one active scenario at a time (Сценарии!C3), so Сводка reads value
+snapshots of each scenario kept in Сводка_данные. To refresh a scenario: set Сценарии!C3,
+paste values of Ключевые_кв!AR5:BK31 into Сводка_данные!B{start} and Ключевые_год!N5:R31 into V{start}
 (start rows in BLOCK_START). Derived rows (growth, % of GDP, bn UAH) are formulas.
 
 Output: JSON {range: 2D list}, formulas in ru_RU syntax (";" separators).
@@ -14,7 +14,7 @@ SCENARIOS = ["База", "Пессимистичный", "Оптимистичн
 CODES = ["GDP_REAL", "GDP_REAL_P", "GDP_REAL_E", "GDP_NOM", "DEFL", "CPI_YOY", "PPI_YOY", "FX_AVG", "FX_EOP",
          "NBU_RATE", "LOAN_RATE", "DEP_RATE", "POP", "EMPL", "UNEMP", "WAGE_NOM", "EXP_USD", "IMP_USD",
          "TRADE_BAL", "RES_USD", "GFCF", "CFC", "BUDGET_DEF", "FIN_NEED_USD", "FIN_RECEIVED_USD",
-         "FIN_GAP_USD", "DEBT_GDP"]  # ANCHORS rows 5-31
+         "FIN_GAP_USD", "DEBT_GDP"]  # Ключевые_кв rows 5-31
 DERIVED = ["GDP_G", "DEF_GDP", "GDP_NOM_BN", "DEF_BN"]
 BLOCK = len(CODES) + len(DERIVED)
 BLOCK_START = {s: 3 + i * BLOCK for i, s in enumerate(SCENARIOS)}
@@ -24,9 +24,9 @@ YCOLS = list("VWXYZ")  # 2024..2028
 LAST_DATA = BLOCK_START[SCENARIOS[-1]] + BLOCK - 1
 
 out = {}
-out["SUMMARY_DATA!A1"] = [["Снимки трёх сценариев для листа SUMMARY (значения). Обновление: выбрать сценарий в SCENARIOS!C3, "
-                           "вставить значения ANCHORS!AR5:BK31 в колонку B и ANNUAL!N5:R31 в колонку V блока сценария."]]
-out["SUMMARY_DATA!A2:Z2"] = [["Ключ"] + QUARTERS + list(range(2024, 2029))]
+out["Сводка_данные!A1"] = [["Снимки трёх сценариев для листа Сводка (значения). Обновление: выбрать сценарий в Сценарии!C3, "
+                           "вставить значения Ключевые_кв!AR5:BK31 в колонку B и Ключевые_год!N5:R31 в колонку V блока сценария."]]
+out["Сводка_данные!A2:Z2"] = [["Ключ"] + QUARTERS + list(range(2024, 2029))]
 for s, start in BLOCK_START.items():
     rows = [[f"{s}|{c}"] for c in CODES]
     r = {c: start + i for i, c in enumerate(CODES)}
@@ -36,9 +36,9 @@ for s, start in BLOCK_START.items():
     rows.append([f"{s}|DEF_GDP"] + [f"=IFERROR({c}{d}/{c}{n}*100;\"\")" for c in QCOLS + YCOLS])
     rows.append([f"{s}|GDP_NOM_BN"] + [f"=IFERROR({c}{n}/1000;\"\")" for c in QCOLS + YCOLS])
     rows.append([f"{s}|DEF_BN"] + [f"=IFERROR({c}{d}/1000;\"\")" for c in QCOLS + YCOLS])
-    out[f"SUMMARY_DATA!A{start}:Z{start + BLOCK - 1}"] = rows
+    out[f"Сводка_данные!A{start}:Z{start + BLOCK - 1}"] = rows
 
-ROWS = [  # code in SUMMARY_DATA, name, units
+ROWS = [  # code in Сводка_данные, name, units
     ("GDP_G", "Реальный ВВП", "% г/г"),
     ("GDP_NOM_BN", "Номинальный ВВП", "млрд грн"),
     ("CPI_YOY", "Инфляция (ИПЦ)", "% г/г, конец периода"),
@@ -66,21 +66,21 @@ HEAD, FIRST = 4, 7
 STEP = len(ROWS) + 3
 SUM_START = {s: FIRST + i * STEP for i, s in enumerate(SCENARIOS)}
 
-out["SUMMARY!A1:C2"] = [["Сводная таблица прогноза"],
+out["Сводка!A1:C2"] = [["Сводная таблица прогноза"],
                         ["Показатели по кварталам и годам для трёх сценариев. Модель считает один активный сценарий, поэтому значения "
-                         "берутся из снимков на листе SUMMARY_DATA; обновить — попросить Claude «обнови сводную». Годовые значения — "
-                         "как на листе ANNUAL (сумма, среднее или конец года по типу показателя)."]]
-out[f"SUMMARY!A{HEAD}:W{HEAD + 1}"] = [
+                         "берутся из снимков на листе Сводка_данные; обновить — попросить Claude «обнови сводную». Годовые значения — "
+                         "как на листе Ключевые_год (сумма, среднее или конец года по типу показателя)."]]
+out[f"Сводка!A{HEAD}:W{HEAD + 1}"] = [
     ["Код", "Показатель", "Единицы"] + PERIODS,
-    ["", "", ""] + [f"=IF(ISNUMBER(D$4);IF(D$4&\"Q4\"<=SCENARIOS!$C$4;\"факт\";IF(D$4&\"Q1\"<=SCENARIOS!$C$4;\"факт + прогноз\";\"прогноз\"));"
-                    f"IF(D$4<=SCENARIOS!$C$4;\"факт\";\"прогноз\"))".replace("D$", f"{c}$")
+    ["", "", ""] + [f"=IF(ISNUMBER(D$4);IF(D$4&\"Q4\"<=Сценарии!$C$4;\"факт\";IF(D$4&\"Q1\"<=Сценарии!$C$4;\"факт + прогноз\";\"прогноз\"));"
+                    f"IF(D$4<=Сценарии!$C$4;\"факт\";\"прогноз\"))".replace("D$", f"{c}$")
                     for c in [chr(68 + i) for i in range(20)]]]
 masters = {}
 for s, h in SUM_START.items():
-    out[f"SUMMARY!A{h}:C{h + len(ROWS)}"] = [[s, f"Сценарий: {s}", ""]] + [[c, n, u] for c, n, u in ROWS]
-    masters[s] = (f"SUMMARY!D{h + 1}", f"=IFERROR(INDEX(SUMMARY_DATA!$B$3:$Z${LAST_DATA};"
-                                     f"MATCH($A${h}&\"|\"&$A{h + 1};SUMMARY_DATA!$A$3:$A${LAST_DATA};0);"
-                                     f"MATCH(D$4;SUMMARY_DATA!$B$2:$Z$2;0));\"\")")
+    out[f"Сводка!A{h}:C{h + len(ROWS)}"] = [[s, f"Сценарий: {s}", ""]] + [[c, n, u] for c, n, u in ROWS]
+    masters[s] = (f"Сводка!D{h + 1}", f"=IFERROR(INDEX(Сводка_данные!$B$3:$Z${LAST_DATA};"
+                                     f"MATCH($A${h}&\"|\"&$A{h + 1};Сводка_данные!$A$3:$A${LAST_DATA};0);"
+                                     f"MATCH(D$4;Сводка_данные!$B$2:$Z$2;0));\"\")")
 for s, (cell, f) in masters.items():
     out[cell] = [[f]]
 if "--layout" in sys.argv:
