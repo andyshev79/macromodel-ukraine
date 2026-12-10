@@ -286,8 +286,10 @@ def test_b5_quarterly():
     row = lambda k: t[r[k] - 43]
     assert isinstance(row("FXQ_RULE")[9], float)  # facts stay numbers: no loop via ANCHORS row 12
     assert "B4_LABOUR!G14:J14" in row("REMQ_G")[10]  # migration added back to last quarter's growth, does not compound
-    assert row("OTHERQ")[9] == "=COEFS!$E$57/4"  # 2026Q3 tranche, not other flows, closes the reserve change
-    assert row("RES_PRE")[10] == "=J72-K70+K71" and p["ANCHORS!BC24:BK24"][0][0] == "=B5_EXTERNAL!K72"
+    # 2026Q3 (fact) and 2026Q4 (reserves on 1 Dec 2026, since 10.12.2026): other flows close the reserve change
+    assert row("OTHERQ")[9].startswith("=(J72-I72") and row("OTHERQ")[10].startswith("=(K72-J72")
+    assert row("OTHERQ")[11] == "=COEFS!$E$57/4"
+    assert row("RES_PRE")[10] == "=J72-K70+K71" and p["ANCHORS!BC24:BK24"][0][1] == "=B5_EXTERNAL!L72"
     assert "B5_EXTERNAL!H80:K80" in payload("b6_payload")["B6_FISCAL!A1:H47"][42][4]  # euro revaluation of FX debt
     fit = X.remit_fit()
     assert 0.8 < fit["coef"]["REM_L"] < 1 and fit["r2"] > 0.7
@@ -330,7 +332,8 @@ def test_bop_closure():
     p = payload("b5_payload")
     sec = p["B5_EXTERNAL!A43:T95"]
     row = {r[0]: r for r in sec if r and r[0]}
-    assert row["RESQ"][10] == "=K87+K91+K92" and row["RESQ"][9] == "=ANCHORS!BB24"
+    assert row["RESQ"][11] == "=L87+L91+L92" and row["RESQ"][9] == "=ANCHORS!BB24"
+    assert row["RESQ"][10] == "=ANCHORS!BC24" and p["ANCHORS!BC24:BK24"][0][0] == 56409  # 2026Q4 anchored to 1 Dec 2026
     assert row["RES_FLOOR"][10] == "=COEFS!$E$233*SUM(H57:K57)/12"
     assert row["EXTRA_FIN"][10] == "=MIN(K89;K90)" and row["EXTRA_AV"][10] == f"=SCENARIOS!E{SL.EXTRA_FIN + 3}"
     assert row["IMP_CUT"][18] == "=S89-S91"

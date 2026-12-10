@@ -54,6 +54,9 @@ TARIFF = 96  # utility tariff hikes by quarter (title 94)
 FUEL_HEAD = 99
 FUEL_QQ = 100  # the only fuel row: fuel prices q/q (input); y/y and the seasonality are computed in B3_PRICES section 6
 LABOUR = 103  # title of the quarterly labour block (B4_LABOUR); parameters from row 105
+DEF_FIN = 139  # partners' defence money through the balance of payments (off-budget, since 2026-12-10): title 139,
+DEF_FIN_ROWS = (140, 141, 142)  # Base / Pess / Opt, quarter columns C:L like the financing block
+DEF_FIN_ACT = 143  # active scenario; added to ANCHORS row 29 (B5 FINQ), not to B6 (budget)
 
 # labour parameters: one row for all scenarios (Andrey, 29.10: minimum wage and December bonus) or Base/Pess/Opt/active
 LAB_PARAMS = ("MINW", "MIL", "CIV", "MIGR", "MOB", "GUEST", "DEC", "MILN", "MILINT")

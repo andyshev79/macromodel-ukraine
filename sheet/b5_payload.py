@@ -134,10 +134,11 @@ rows = [
     + [f"=SUM({q4(c, 'REMQ')})" for c in "EFG"] + ["лист Dollar (НБУ); до 2026-10-26 здесь были только трансферты"],
     ["FDI", "Прямые инвестиции (чистые обязательства)", "2026 — сумма кварталов (факт + остаток); дальше на уровне 2026", round(float(a["FDI_L_USD"])),
      f"=SUM({q4('E', 'FDIQ')})", "=E29", "=F29"],
-    ["OTHER", "Прочие потоки", "сумма кварталов: средний остаток 2022–2025 / 4", round(other_2025)]
+    ["OTHER", "Прочие потоки", "сумма кварталов: COEFS BOP_OTHER (−2 млрд в год с 10.12.2026) / 4", round(other_2025)]
     + [f"=SUM({q4(c, 'OTHERQ')})" for c in "EFG"] + ["доходы, погашения долга, частный отток; 2026 3 кв.: транш — остаток по факту резервов"],
     ["FIN_NEED", "Потребность во внешнем финансировании", "−(сальдо + переводы + ПИИ + прочие)"] + [f"=-({c}27+{c}28+{c}29+{c}30)" for c in "DEFG"],
-    ["FIN_RECEIVED", "Получено внешнего финансирования", "из драйверов"] + [f"={c}17" for c in "DEFG"],
+    ["FIN_RECEIVED", "Получено внешнего финансирования", f"бюджет (строка 17) + оборонные деньги через ПБ (SCENARIOS строка {SL.DEF_FIN_ACT})",
+     "=D17", "=E17", f"=F17+SUM(SCENARIOS!E{SL.DEF_FIN_ACT}:H{SL.DEF_FIN_ACT})", f"=G17+SUM(SCENARIOS!I{SL.DEF_FIN_ACT}:L{SL.DEF_FIN_ACT})"],
     ["FIN_GAP", "Разрыв (потребность − получено)", "> 0: покрывается резервами"] + [f"={c}31-{c}32" for c in "DEFG"],
     ["RES", "Международные резервы, конец года", "4 кв. раздела 5: прошлый квартал − разрыв + переоценка евро", round(float(a["RES"]))]
     + [f"={q4(c, 'RESQ', last=True)}" for c in "EFG"],
@@ -183,6 +184,9 @@ R = QROW
 year = lambda i: QS[i][:4]
 pc = lambda i, k=1: QC[i - k]
 FACT_TRADE, FACT_FX = 5, 6  # last quarter with facts: national accounts 2026Q2; rate and reserves 2026Q3
+# quarters whose end-of-quarter reserves are anchored to an estimate from fresh monthly NBU data (since 2026-12-10):
+# 2026Q4 = reserves on 1 Dec 2026 (56.41 bn USD, NBU) with December net ~0; other flows close the quarter
+RES_EST = {"2026Q4": 56409}
 # remittances, FDI and financing received: monthly NBU files (Perekaz_m, BOP_m) run a quarter ahead of the API
 bop_m = pd.read_csv(EXT / "bop_fin_m.csv", index_col="month")
 bop_q = bop_m.drop(columns="source").groupby(pd.PeriodIndex(bop_m.index, freq="M").asfreq("Q").strftime("%YQ%q")).sum(min_count=3)
@@ -288,10 +292,10 @@ put("REMQ_INF", line("REMQ_INF", "  через неформальные кана
 put("FDIQ", line("FDIQ", "Прямые инвестиции (чистые обязательства)", "факт НБУ BOP_m; остаток 2026 — среднее фактических кварталов года; дальше год (раздел 2) / 4",
                  lambda i, c: fdi_fact(i) if i <= FACT_BOP else
                  (f"=AVERAGE($H${R['FDIQ']}:{pc(i)}{R['FDIQ']})" if year(i) == "2026" else f"={YC[year(i)]}$29/4")))
-put("OTHERQ", line("OTHERQ", "Прочие потоки", f"COEFS BOP_OTHER / 4 ({nm(-9000 / 4, 0)}); факт — остаток по изменению резервов",
+put("OTHERQ", line("OTHERQ", "Прочие потоки", f"COEFS BOP_OTHER / 4 ({nm(-2000 / 4, 0)}, с 10.12.2026; было −2250); факт и 2026Q4 — остаток по изменению резервов (2026Q4: ЗВР на 1.12.2026 = 56,4 млрд, декабрь ≈ 0)",
                    lambda i, c: other_hist[QS[i]] if i <= FACT_TRADE else
                    (f"=({c}{R['RESQ']}-{pc(i)}{R['RESQ']}-{c}{R['RES_REVAL']})-{c}{R['TBQ']}-{c}{R['REMQ']}-{c}{R['FDIQ']}-{c}{R['FINQ']}"
-                    if i <= min(FACT_BOP, FACT_FX) else f"={C('BOP','OTHER')}/4"),
+                    if i <= min(FACT_BOP, FACT_FX) or QS[i] in RES_EST else f"={C('BOP','OTHER')}/4"),
                    "факт: остаток по изменению резервов (все потоки и резервы известны)"))
 put("FINQ", line("FINQ", "Получено внешнего финансирования", f"ANCHORS строка 29 (транши SCENARIOS строки {SL.FIN_Q}–{SL.FIN_Q + 6})",
                  lambda i, c: f"=ANCHORS!{AC[QS[i]]}29"))
@@ -302,7 +306,7 @@ put("RES_REVAL", line("RES_REVAL", "Переоценка резервов (ев�
                       lambda i, c: "" if i == 0 else f"={pc(i)}{R['RESQ']}*{QK('RESQ','EUR_SH')}*({c}{R['EURUSD']}/{pc(i)}{R['EURUSD']}-1)",
                       "COEFS RESQ_EUR_SH — оценка"))
 put("RESQ", line("RESQ", "Международные резервы, конец квартала", "до закрытия + доп. финансирование + сжатие импорта",
-                 lambda i, c: f"=ANCHORS!{AC[QS[i]]}24" if i <= FACT_FX else f"={c}{R['RES_PRE']}+{c}{R['EXTRA_FIN']}+{c}{R['IMP_CUT']}",
+                 lambda i, c: f"=ANCHORS!{AC[QS[i]]}24" if i <= FACT_FX or QS[i] in RES_EST else f"={c}{R['RES_PRE']}+{c}{R['EXTRA_FIN']}+{c}{R['IMP_CUT']}",
                  "до 2026Q3 — факт; дальше раздел 7 (не ниже порога); идёт в ANCHORS строка 24"))
 put("RESQ_M", line("RESQ_M", "Резервы, месяцев импорта", "резервы / импорт 4 кварталов × 12",
                    lambda i, c: "" if i < 3 else f"={c}{R['RESQ']}/SUM({pc(i, 3)}{R['IMPQ']}:{c}{R['IMPQ']})*12"))
@@ -370,14 +374,13 @@ out["ANCHORS!BD13:BK13"] = [[f"=B5_EXTERNAL!{fq[q]}{R['FXQ_EOP']}" for q in QS[8
 out["ANCHORS!BB21:BK21"] = [[f"=B5_EXTERNAL!{fq[q]}{R['EXPQ']}" for q in QS[6:]]]
 out["ANCHORS!BB22:BK22"] = [[f"=B5_EXTERNAL!{fq[q]}{R['IMPQ']}" + ("" if i <= FACT_FX else f"-B5_EXTERNAL!{fq[q]}{R['IMP_CUT']}")
                             for i, q in enumerate(QS) if i >= 6]]
-out["ANCHORS!BC24:BK24"] = [[f"=B5_EXTERNAL!{fq[q]}{R['RESQ']}" for q in QS[7:]]]
+out["ANCHORS!BC24:BK24"] = [[RES_EST[q] if q in RES_EST else f"=B5_EXTERNAL!{fq[q]}{R['RESQ']}" for q in QS[7:]]]
 out["ANCHORS!AV28:BK28"] = [[f"=B5_EXTERNAL!{fq[q]}{R['NEEDQ']}" for q in QS]]
 if "--coefs" in sys.argv:
     out = {k: v for k, v in out.items() if not k.startswith("SCENARIOS")}
 
 look = lambda c, r: f"INDEX(B5_EXTERNAL!$E${r}:$G${r};MATCH({c}$2;B5_EXTERNAL!$E$10:$G$10;0))"
 gr = lambda c, r: f"INDEX(B5_EXTERNAL!$E${r}:$G${r};MATCH({c}$2;B5_EXTERNAL!$E$10:$G$10;0))/INDEX(B5_EXTERNAL!$D${r}:$F${r};MATCH({c}$2;B5_EXTERNAL!$E$10:$G$10;0))"
-out["ANCHORS!BD29"] = [[f"={look('BD', 32)}/4"]]
 out["B3_PRICES!F11:G11"] = [["=B5_EXTERNAL!F40", "=B5_EXTERNAL!G40"]]
 out["B3_PRICES!H11"] = [["2026: курс из ANCHORS. 2027–2028 — из B5_EXTERNAL (инфляционный разрыв и резервы)"]]
 out["CHECKS!A23:C24"] = [["Резервы, месяцев импорта", "Резервы / импорт × 12; не ниже порога", 3], ["  статус"]]

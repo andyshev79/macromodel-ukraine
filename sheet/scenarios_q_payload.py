@@ -68,11 +68,34 @@ bop = pd.read_csv(EXT / "bop_fin_m.csv", index_col="month")
 fin_q3 = round(float(bop.loc["2026-07":"2026-09", "FIN_RECEIVED"].sum()))
 out["ANCHORS!BB29:BC29"] = [[f"=IF({ov('BB', fa)}<>\"\";{ov('BB', fa)};{fin_q3})",
                              f"=IF({ov('BC', fa)}<>\"\";{ov('BC', fa)};B5_EXTERNAL!$E$32-SUM($AZ29:$BB29))"]]
-for start, (y, b5, actual) in {"BD": (2027, "F", ""), "BH": (2028, "G", "")}.items():
+# 2027-2028: budget tranche (given, else the rest of the year's budget financing, B5 row 17) + partners' defence money
+# through the balance of payments (SCENARIOS rows DEF_FIN_*, off-budget: not in B6), since 2026-12-10
+acol = ["BD", "BE", "BF", "BG", "BH", "BI", "BJ", "BK"]
+row29 = []
+for i, a in enumerate(acol):
+    y = 2027 if i < 4 else 2028
     c0, c1 = YEAR_COLS[y]
     q = f"SCENARIOS!${c0}${fa}:${c1}${fa}"
-    n = {2026: 2, 2027: 4, 2028: 4}[y]
-    out[f"ANCHORS!{start}29"] = [[f"=IF({ov(start, fa)}<>\"\";{ov(start, fa)};(B5_EXTERNAL!${b5}$32{actual}-SUM({q}))/({n}-COUNT({q})))"]]
+    b5 = "F" if y == 2027 else "G"
+    row29.append(f"=IF({ov(a, fa)}<>\"\";{ov(a, fa)};(B5_EXTERNAL!${b5}$17-SUM({q}))/(4-COUNT({q})))+SCENARIOS!{QCOLS[i + 2]}{SL.DEF_FIN_ACT}")
+out["ANCHORS!BD29:BK29"] = [row29]
+
+# partners' defence money through the balance of payments (EU Ukraine Support Loan defence part etc.), mln USD per quarter.
+# Inputs in rows DEF_FIN_ROWS are typed by hand (10.12.2026: Base 3000/6000/6000/6000, 1000×4; Pess 0/0/6300/6300, 2000×4;
+# Opt 4200×4, 0×4); the payload writes labels and the active row only
+D0, DR, DA = SL.DEF_FIN, SL.DEF_FIN_ROWS, SL.DEF_FIN_ACT
+dch = lambda c: f"=IFERROR(CHOOSE(MATCH($C$3;$A$8:$A$10;0);{c}{DR[0]};{c}{DR[1]};{c}{DR[2]});0)"
+out[f"SCENARIOS!A{D0}:L{D0}"] = [["Оборонное финансирование партнёров через платёжный баланс (вне бюджета; оборонная часть EU Ukraine Support Loan и др.)", ""] + QUARTERS]
+out[f"SCENARIOS!A{DR[0]}:B{DR[2]}"] = [[f"Оборонные деньги через ПБ — {s}", "млн USD"] for s in ("База", "Пессимистичный", "Оптимистичный")]
+out[f"SCENARIOS!A{DA}:L{DA + 1}"] = [
+    ["Оборонные деньги через ПБ — активный", "млн USD", "", ""] + [dch(c) for c in QCOLS[2:]],
+    ["Как считается (10.12.2026): строки 83–85 — только деньги для бюджета (идут в B6: гранты, внешние займы, долг). "
+     "Здесь — оборонные деньги партнёров, которые проходят через платёжный баланс (закупки оружия и конвертация для украинских "
+     "заводов), в бюджет и долг модели не идут (решение Андрея 04.11.2026: военная часть USL вне бюджета). Добавляются к "
+     "бюджетным траншам в ANCHORS строка 29 → B5 раздел 5 (FINQ). Доля, проходящая через ПБ, ~75% (2026: факт ПБ против "
+     "оценки НБУ 50 + 32 млрд). База 2027: €25 млрд ЕС × 1,12 × 0,75 = 21 млрд, решение ЕС в конце января. Песс: €15 млрд "
+     "только со 2 полугодия. 2026 год здесь пустой: факт ПБ в строках 83–85 уже включает оборонные деньги. Разбор "
+     "источников — справка «Внешнее финансирование 2027–2028»."] + [""] * 11]
 
 # near-term overrides in ANCHORS (copied right over BB:BK)
 o = lambda r: ov("BB", r)
