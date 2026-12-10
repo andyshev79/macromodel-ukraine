@@ -1,0 +1,26 @@
+"""Gosstat GDP estimate for a quarter enters the model as a fact (10.12.2026)."""
+import json
+import subprocess
+import sys
+
+
+def payload(name):
+    out = subprocess.run([sys.executable, f"sheet/{name}.py"], capture_output=True, text=True, check=True,
+                         env={"PYTHONPATH": ".", "PATH": ""}).stdout
+    return json.loads(out)
+
+
+def test_scenarios_q3_estimate():
+    from macromodel import scenario_layout as SL
+    d = payload("scenarios_q_payload")
+    rows = d[f"SCENARIOS!A{SL.Q_FIN}:L{SL.NOM_Q}"]
+    assert rows[SL.GDP_Q - SL.Q_FIN][2] == -0.8
+    assert rows[SL.NOM_Q - SL.Q_FIN][2] == 2670.7
+
+
+def test_anchors_nominal_and_b1_closure():
+    b3 = payload("b3_payload")["ANCHORS!BB8:BK8"][0]
+    assert len(b3) == 10 and "SCENARIOS!$C$93:$L$93" in b3[0] and "BB9/AX9" in b3[1]
+    b1 = payload("b1_payload")["B1_REAL!A32:BK47"]
+    ot = [r for r in b1 if r and r[0] == "GVA_OT_MKT"][0]
+    assert "AX47*(1+INDEX(SCENARIOS!$C$89:$L$89" in ot[53] and "-SUM(BB35:BB44)-SUM(BB46:BB46)" in ot[53]

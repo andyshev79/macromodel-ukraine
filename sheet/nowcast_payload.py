@@ -24,7 +24,7 @@ from sheet.nowcast_layout import (AF_ROW, B1_ANNUAL, B1_CORR, B1_ROW, B_HDR, B_R
                                   PLATEAU, QUARTERS, SECTORS, col)
 
 TODAY = "2026-11-04"
-FLASH = {"2026Q3": -0.7}       # Gosstat flash estimate of real GDP, % y/y (published 2026-11)
+FLASH = {"2026Q3": -0.8}       # Gosstat estimate of real GDP, % y/y (flash -0.7 in 2026-11; preliminary -0.8 on 2026-12-10)
 YEAR_GAP = 5   # pp: annual equation vs fact + nowcast of the year so far
 PEACE_FLAG_ROW = 53   # B2_DEMAND PEACE_Q: 1 from the ceasefire quarter of the active scenario (sheet/b2_payload.py FLAG)
 SECTOR_NAME = {"A": "Сельское хозяйство", "B": "Добыча", "C": "Переработка", "D": "Энергетика", "F": "Строительство",
@@ -173,8 +173,8 @@ out[f"NOWCAST!A{N_HDR - 1}:T{N_ROW[SECTORS[-1]]['RES']}"] = sec4
 
 # 5. flash GDP
 mdl = ["GDP_REAL_P", "ВВП модели (B1_REAL, по производству)", "% г/г"]
-fl = ["GDP_FLASH", "Экспресс-оценка Госстата", "% г/г, ввод"]
-df = ["GDP_DIFF", "Модель − экспресс-оценка", "п.п."]
+fl = ["GDP_FLASH", "Оценка Госстата (экспресс, затем предварительная)", "% г/г, ввод"]
+df = ["GDP_DIFF", "Модель − оценка Госстата", "п.п."]
 fg = ["GDP_FLAG", "Проверка: разница не больше 1 п.п.", ""]
 for q in QUARTERS:
     c = QCOL[q]
@@ -183,7 +183,7 @@ for q in QUARTERS:
     df.append(f'=IF({c}{F_ROW["FLASH"]}="";"";{c}{F_ROW["MODEL"]}-{c}{F_ROW["FLASH"]})')
     fg.append(f'=IF({c}{F_ROW["FLASH"]}="";"";IF(ABS({c}{F_ROW["DIFF"]})>1;"ВНИМАНИЕ";"OK"))')
 out[f"NOWCAST!A{F_HDR - 1}:{QCOL[QUARTERS[-1]]}{F_ROW['FLAG']}"] = [
-    ["5. Флеш-оценка ВВП Госстата — проверка сверху (в модель не идёт: отрасли собираются снизу)"],
+    ["5. Оценка ВВП Госстата — проверка сверху. Когда вышла предварительная оценка, она вводится в SCENARIOS строку 89 и идёт в модель (B1_REAL сходится к ней через рыночные услуги), разница тогда 0; 2026Q3: экспресс −0,7, предварительная −0,8 (10.12.2026)"],
     ["Код", "Показатель", "Единицы"] + QUARTERS, mdl, fl, df, fg]
 
 # 6. PPI by quarter

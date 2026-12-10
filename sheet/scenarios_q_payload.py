@@ -40,12 +40,16 @@ rows = [
     ["Внешнее финансирование бюджета — Оптимистичный", "млн USD"] + blank,
     ["Внешнее финансирование — активный сценарий", "млн USD"] + [choose(c, R["FIN"]) for c in QCOLS],
     [""],
-    ["Ближайшие кварталы: свежие данные и оценки НБУ (для всех сценариев)"],
-    ["Рост реального ВВП", "% г/г"] + blank,
+    ["Ближайшие кварталы: свежие данные Госстата и оценки НБУ (для всех сценариев)"],
+    # 2026Q3: Gosstat preliminary estimate of 10.12.2026 (real -0.8% y/y, -0.6% q/q sa); B1_REAL closes on it through
+    # market services (OT_MKT), so production, ANCHORS and ANNUAL agree
+    ["Рост реального ВВП", "% г/г; заполнено = оценка Госстата, B1_REAL сходится к ней через рыночные услуги", -0.8] + blank[1:],
     # 2026Q4 was Andrey's estimate 12.3; since 12.11.2026 blank = the monthly nowcast (CPI_M) drives 2026Q4-2027Q1
     ["ИПЦ", "% г/г, конец квартала; пусто = nowcast CPI_M", 10, ""] + blank[2:],
-    ["Курс UAH/USD, средний", "грн за 1 USD", 44.69, 44.91] + blank[2:],
-    ["Учётная ставка НБУ", "%, конец квартала", 16, 16] + blank[2:],
+    ["Курс UAH/USD, средний", "грн за 1 USD", 44.69, 45.5] + blank[2:],
+    ["Учётная ставка НБУ", "%, конец квартала", 16, 16.5] + blank[2:],
+    # nominal GDP of a quarter Gosstat has estimated (2026Q3: 2670.7 bn UAH, 10.12.2026); ANCHORS row 8, the deflator follows
+    ["Номинальный ВВП", "млрд грн; заполнено = оценка Госстата, дефлятор квартала из неё", 2670.7] + blank[1:],
 ]
 out = {f"SCENARIOS!A{SL.Q_FIN}:L{SL.Q_FIN + len(rows) - 1}": rows}
 

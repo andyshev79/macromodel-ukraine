@@ -103,7 +103,19 @@ out[f"B3_PRICES!A1:H{len(top)}"] = top
 
 # ANCHORS: masters for the first forecast cell of each row; copied right to BK
 look = lambda c, r: f"INDEX(B3_PRICES!$E${r}:$G${r};MATCH({c}$2;B3_PRICES!$E$10:$G$10;0))"
-out["ANCHORS!BB8"] = [[f"=BB5*AX9/100*(1+{look('BB', 23)}/100)"]]
+# nominal GDP: a quarter with a Gosstat estimate (SCENARIOS row NOM_Q, bn UAH) takes it; the next quarter of the same year keeps
+# that quarter's deflator y/y (2026Q3 estimate +10% against the equation's +22.5%), later quarters follow the annual deflator
+# equation (row 23). Since 10.12.2026.
+from macromodel import scenario_layout as SL
+_A = ["AX", "AY", "AZ", "BA", "BB", "BC", "BD", "BE", "BF", "BG", "BH", "BI", "BJ", "BK"]
+_nom = lambda c: f"INDEX(SCENARIOS!$C${SL.NOM_Q}:$L${SL.NOM_Q};MATCH({c}$4;SCENARIOS!$C${SL.Q_HEAD}:$L${SL.Q_HEAD};0))"
+row8 = []
+for i, c in enumerate(_A[4:], start=4):
+    y4, p, p4 = _A[i - 4], _A[i - 1], _A[i - 5]
+    eq = f"(1+{look(c, 23)}/100)"
+    g = eq if c == "BB" else f"IF(AND({c}$2={p}$2;IFERROR({_nom(p)}<>\"\";FALSE));{p}9/{p4}9;{eq})"
+    row8.append(f"=IF(IFERROR({_nom(c)}<>\"\";FALSE);{_nom(c)}*1000;{c}5*{y4}9/100*{g})")
+out["ANCHORS!BB8:BK8"] = [row8]
 # ANCHORS row 11 (PPI) from 2026Q3: NOWCAST section 6 (fact of the quarter, then B3 annual + fading deviation)
 out["ANCHORS!BD12"] = [[f"=AZ12*(1+{look('BD', 11)}/100)"]]
 

@@ -191,7 +191,11 @@ for k, s in enumerate(CODES):
             corr = f"+{c}{CORR[s]}" if s in CORR else ""
             if s in NC.AF_ROW:  # nowcast add-factor from monthly Gosstat indices (NOWCAST section 4), 0 when it has faded
                 corr += f"+NOWCAST!{NC.QCOL[q]}{NC.AF_ROW[s]}"
-            line.append(f"={p}{r}*(1+(INDEX($E${S2 + k}:$G${S2 + k};MATCH({c}${S3 - 2};$E$18:$G$18;0)){corr})/100)")
+            f = f"{p}{r}*(1+(INDEX($E${S2 + k}:$G${S2 + k};MATCH({c}${S3 - 2};$E$18:$G$18;0)){corr})/100)"
+            if s == "OT_MKT":  # a quarter with a Gosstat GDP estimate (SCENARIOS row GDP_Q): market services close the gap
+                gq = f"INDEX(SCENARIOS!$C${SL.GDP_Q}:$L${SL.GDP_Q};MATCH({c}${S3 - 1};SCENARIOS!$C${SL.Q_HEAD}:$L${SL.Q_HEAD};0))"
+                f = (f"IF(IFERROR({gq}<>\"\";FALSE);{p}{GDP3}*(1+{gq}/100)-SUM({c}{S3}:{c}{r - 1})-SUM({c}{r + 1}:{c}{GDP3 - 1});{f})")
+            line.append("=" + f)
     body.append(line)
 body.append(["GDP_REAL_P", "ВВП по производству", "", "", "", "", ""] + [f"=SUM({QCOL[q]}{S3}:{QCOL[q]}{GDP3 - 1})" for q in QUARTERS])
 out[f"B1_REAL!A{S3 - 3}:BK{GDP3}"] = [r for r in hdr] + body
