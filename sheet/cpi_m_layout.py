@@ -1,6 +1,6 @@
 """Row layout of the CPI_M sheet (shared by cpi_m_payload and cpi_blocks_payload)."""
 SHEET = "CPI_M"
-ORIGIN = "2026-10"          # last month with Gosstat CPI; move with each monthly run
+ORIGIN = "2026-11"          # last month with Gosstat CPI; move with each monthly run
 HIST_FIRST = "2016-01"      # first month shown (2017 needs 12 months back for y/y)
 
 # section 1: summary of the six forecast months

@@ -180,6 +180,33 @@ QD_CODES = ["CAP_Q", "PORTS_Q", "MET_Q", "CAP_G", "PORTS_G", "MET_G", "MET_D", "
 QD = {k: QD_FIRST + 2 + i for i, k in enumerate(QD_CODES)}
 CORR = {"B": QD["CORR_B"], "C": QD["CORR_C"], "D": QD["CORR_D"], "H": QD["CORR_H"], "OT_MKT": QD["CORR_OT_MKT"]}
 body = []
+# Gosstat detail for a quarter after LAST (10.12.2026: 2026Q3, preliminary estimate): real GVA y/y by section from the
+# SDMX cache; market and public services aggregate their sections with last year's real levels. Those sectors take the
+# fact; net taxes (GDP minus GVA, as in history) close on the real GDP of SCENARIOS row GDP_Q.
+def _sector_facts() -> dict:
+    from macromodel.blocks.real_sector import OT_MKT as MKT_S, OT_PUB as PUB_S, chain_real
+    from macromodel.blocks.real_sector import EXT as _EXT
+    sdmx = pd.read_csv(_EXT.parent / "ukrstat" / "gdp_q.csv.gz")
+    sdmx = sdmx[sdmx.series.str.startswith("GROSS_VAL_ADDED.IDX_VOLUME_CONST_2021.")]
+    sec = pd.read_csv(_EXT / "gdp_sections_q.csv", index_col="quarter")
+    facts = {}
+    for q in sorted(set(sdmx.period)):
+        if q <= LAST or not q[:4].isdigit() or "Q" not in q:
+            continue
+        idx = {x.split(".")[2]: v for x, v in sdmx[sdmx.period == q].set_index("series").value.items()}
+        idx["S"] = idx.get("SOTH")
+        if any(idx.get(c) is None or pd.isna(idx.get(c)) for c in list(SECTORS) + MKT_S + PUB_S):
+            continue
+        f = {c: round(idx[c] - 100, 2) for c in SECTORS}
+        q4 = f"{int(q[:4]) - 1}{q[4:]}"
+        for g, secs in (("OT_MKT", MKT_S), ("OT_PUB", PUB_S)):
+            lv4 = {c: chain_real(sec[f"{c}_NOM"], sec[f"{c}_YOY"]).loc[q4] for c in secs}
+            f[g] = round(sum(lv4[c] * idx[c] / 100 for c in secs) / sum(lv4.values()) * 100 - 100, 2)
+        facts[q] = f
+    return facts
+
+
+SECTOR_FACT = _sector_facts()
 for k, s in enumerate(CODES):
     r = S3 + k
     line = [code(s), NAMES[s], "", "", "", "", ""]
@@ -191,7 +218,15 @@ for k, s in enumerate(CODES):
             corr = f"+{c}{CORR[s]}" if s in CORR else ""
             if s in NC.AF_ROW:  # nowcast add-factor from monthly Gosstat indices (NOWCAST section 4), 0 when it has faded
                 corr += f"+NOWCAST!{NC.QCOL[q]}{NC.AF_ROW[s]}"
-            line.append(f"={p}{r}*(1+(INDEX($E${S2 + k}:$G${S2 + k};MATCH({c}${S3 - 2};$E$18:$G$18;0)){corr})/100)")
+            f = f"{p}{r}*(1+(INDEX($E${S2 + k}:$G${S2 + k};MATCH({c}${S3 - 2};$E$18:$G$18;0)){corr})/100)"
+            if q in SECTOR_FACT and s in SECTOR_FACT[q]:  # Gosstat y/y of the sector
+                f = f"{p}{r}*(1+(" + f"{SECTOR_FACT[q][s]:g}".replace(".", ",") + ")/100)"
+            # a quarter with a Gosstat GDP estimate (SCENARIOS row GDP_Q): one sector closes the gap, market services
+            # when only the total is known (flash), net taxes when the sections are published
+            if s == ("OT_TAX" if q in SECTOR_FACT else "OT_MKT"):
+                gq = f"INDEX(SCENARIOS!$C${SL.GDP_Q}:$L${SL.GDP_Q};MATCH({c}${S3 - 1};SCENARIOS!$C${SL.Q_HEAD}:$L${SL.Q_HEAD};0))"
+                f = (f"IF(IFERROR({gq}<>\"\";FALSE);{p}{GDP3}*(1+{gq}/100)-SUM({c}{S3}:{c}{r - 1})-SUM({c}{r + 1}:{c}{GDP3 - 1});{f})")
+            line.append("=" + f)
     body.append(line)
 body.append(["GDP_REAL_P", "ВВП по производству", "", "", "", "", ""] + [f"=SUM({QCOL[q]}{S3}:{QCOL[q]}{GDP3 - 1})" for q in QUARTERS])
 out[f"B1_REAL!A{S3 - 3}:BK{GDP3}"] = [r for r in hdr] + body
