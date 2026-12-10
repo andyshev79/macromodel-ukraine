@@ -1,4 +1,4 @@
-"""Save a forecast vintage: CSV in data/vintages and rows for the VINTAGES sheet.
+"""Save a forecast vintage: CSV in data/vintages and rows for the Архив_прогнозов sheet.
 
 Usage: python -m sheet.vintage_payload SNAPSHOT_DIR START_ROW
 SNAPSHOT_DIR holds meta.json, annual.json, scenarios.json, checks.json, conclusions.json
@@ -25,4 +25,4 @@ cell = lambda x: "" if x is None or x != x else x
 rows = [[r.vintage, r.date, r.scenario, r.last_actual, KIND[r.kind], r.code, cell(r.name), cell(r.units),
          "" if r.year != r.year else int(r.year), cell(r.value), cell(r.status), cell(r.note)]
         for r in v.itertuples()]
-print(json.dumps({f"VINTAGES!A{start}:L{start + len(rows) - 1}": rows}, ensure_ascii=False))
+print(json.dumps({f"Архив_прогнозов!A{start}:L{start + len(rows) - 1}": rows}, ensure_ascii=False))

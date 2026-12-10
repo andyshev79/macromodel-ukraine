@@ -1,8 +1,8 @@
-"""Sheets batchUpdate requests that format the ANNUAL sheet the way the block sheets look (04.11.2026):
+"""Sheets batchUpdate requests that format the Ключевые_год sheet the way the block sheets look (04.11.2026):
 title, header band, code / name / unit columns, number formats by unit, groups of rows split by
 borders, a border before the first forecast year, the comment column, flag colours.
 
-Output: JSON list of requests for spreadsheets.batchUpdate (sheetId of ANNUAL = 4).
+Output: JSON list of requests for spreadsheets.batchUpdate (sheetId of Ключевые_год = 4).
 """
 import json
 import sys

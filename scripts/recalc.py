@@ -1,10 +1,10 @@
-"""Recalculate the model after new history: facts into ANCHORS, re-estimated coefficients into COEFS,
-equation texts on the block sheets and the MODEL_QUALITY sheet.
+"""Recalculate the model after new history: facts into Ключевые_кв, re-estimated coefficients into Коэффициенты,
+equation texts on the block sheets and the Качество_модели sheet.
 
 Writes data/recalc/payload.json ({range: 2D list}, ru_RU formulas) for the sheet and prints what
 changed against the previous run (data/recalc/last.json). Only cells derived from data are
-written: SCENARIOS, forecast formulas and hand-entered cells in ANCHORS are left alone, so the
-user's inputs survive. SUMMARY is refreshed separately (snapshots per scenario).
+written: Сценарии, forecast formulas and hand-entered cells in Ключевые_кв are left alone, so the
+user's inputs survive. Сводка is refreshed separately (snapshots per scenario).
 
 Usage: python scripts/recalc.py [--fetch]   (--fetch runs scripts/fetch_history.py first, then
        scripts/fetch_ukrstat.py: Gosstat snapshots, revision log and the cross-check with the history)
@@ -24,9 +24,9 @@ sys.path.insert(0, str(ROOT))
 from macromodel.anchors import ANCHORS
 
 OUT = ROOT / "data" / "recalc"
-BLOCKS = ["b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "annual", "nowcast"]  # annual: POP / GFCF / CFC rules in ANCHORS; nowcast: bridges
-TEXT_SHEETS = ("B1_REAL", "B2_DEMAND", "B3_PRICES", "B4_LABOUR", "B7_MONETARY")  # equation texts follow the estimates
-FIRST_ROW, FIRST_Q, LAST_FACT = 5, "2015Q1", "2026Q2"  # ANCHORS layout: row 5 = first anchor, H = 2015Q1
+BLOCKS = ["b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "annual", "nowcast"]  # annual: POP / GFCF / CFC rules in Ключевые_кв; nowcast: bridges
+TEXT_SHEETS = ("Б1_Производство", "Б2_Спрос", "Б3_Цены", "Б4_Труд", "Б7_НБУ_кредит")  # equation texts follow the estimates
+FIRST_ROW, FIRST_Q, LAST_FACT = 5, "2015Q1", "2026Q2"  # Ключевые_кв layout: row 5 = first anchor, H = 2015Q1
 FORMULA_ROWS = {"DEFL", "TRADE_BAL", "FIN_GAP_USD"}
 
 
@@ -64,7 +64,7 @@ def build() -> dict:
     for b in BLOCKS:
         for rng, vals in payload(b, "--coefs").items():
             written |= set(cells(rng, vals))
-            if rng.startswith("COEFS!"):
+            if rng.startswith("Коэффициенты!"):
                 out[rng] = vals
             elif rng.split("!")[0] in TEXT_SHEETS:
                 # column C of equation rows: a text next to formulas
@@ -72,7 +72,7 @@ def build() -> dict:
                     if ref.split("!")[1].startswith("C") and re.fullmatch(r"[A-Z_0-9]+!C\d+", ref) \
                             and isinstance(v, str) and v and not v.startswith("="):
                         right = cells(rng, vals).get(ref.replace("!C", "!E"))
-                        if isinstance(right, str) and "COEFS!" in right:
+                        if isinstance(right, str) and "Коэффициенты!" in right:
                             out[ref] = [[v]]
     out.update(payload("shocks", "--coefs"))
     out.update(payload("cpi_blocks", "--coefs"))
@@ -89,12 +89,12 @@ def build() -> dict:
             rows.append([None] * len(quarters))
             continue
         for k, q in enumerate(quarters):
-            ref = f"ANCHORS!{col(q0 + k)}{r}"
+            ref = f"Ключевые_кв!{col(q0 + k)}{r}"
             v = a.loc[anc.code, q]
             row.append(None if pd.isna(v) or ref in written else round(float(v), 4))
         rows.append(row)
     # one block; None = leave the cell as it is (formula rows, block estimates, gaps in the data)
-    out[f"ANCHORS!H{FIRST_ROW}:{col(q0 + len(quarters) - 1)}{FIRST_ROW + len(ANCHORS) - 1}"] = rows
+    out[f"Ключевые_кв!H{FIRST_ROW}:{col(q0 + len(quarters) - 1)}{FIRST_ROW + len(ANCHORS) - 1}"] = rows
     return out
 
 
@@ -103,7 +103,7 @@ def changes(old: dict, new: dict) -> list[str]:
     n = {k: v for r, vals in new.items() for k, v in cells(r, vals).items()}
     diff = []
     for k, v in n.items():
-        if v is None or k.startswith("MODEL_QUALITY"):
+        if v is None or k.startswith("Качество_модели"):
             continue
         w = o.get(k)
         if isinstance(v, (int, float)) and isinstance(w, (int, float)):

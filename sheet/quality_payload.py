@@ -1,4 +1,4 @@
-"""Build the MODEL_QUALITY sheet from macromodel.quality: one row per estimated equation
+"""Build the Качество_модели sheet from macromodel.quality: one row per estimated equation
 with fit and out-of-sample errors, then actual vs fitted values by year.
 
 Output: JSON {range: 2D list}, formulas in ru_RU syntax (";" separators).
@@ -40,9 +40,9 @@ rep = report()
 n = len(rep)
 last = HEADER_ROW + n
 out = {}
-out["MODEL_QUALITY!A1:A5"] = [
+out["Качество_модели!A1:A5"] = [
     ["Качество моделей"],
-    [f"Только оценённые уравнения (МНК, годовые {FIRST}–{LAST}). Откалиброванные коэффициенты проверить на истории нельзя — см. COEFS, столбец L. "
+    [f"Только оценённые уравнения (МНК, годовые {FIRST}–{LAST}). Откалиброванные коэффициенты проверить на истории нельзя — см. Коэффициенты, столбец L. "
      f"Пересчитано {date.today().isoformat()} (Python: macromodel/quality.py)."],
     ["Ретропрогноз: уравнение оценивается на годах до t и прогнозирует год t (2023, 2024, 2025) при известных драйверах. "
      "Ошибка = факт − модель: плюс — модель занизила, минус — завысила."],
@@ -50,11 +50,11 @@ out["MODEL_QUALITY!A1:A5"] = [
      "Вердикт: надёжно — отношение < 0,8 и все драйверы с |t| ≥ 2; приемлемо — отношение < 1; слабо — не лучше правила."],
     ["R² без 2022 показывает, сколько объясняют драйверы: дамми 2022 подгоняет военный год точно и завышает обычный R²."],
 ]
-out["MODEL_QUALITY!A6:H6"] = [[
+out["Качество_модели!A6:H6"] = [[
     "Итого:",
     f'=COUNTIF(P{HEADER_ROW + 1}:P{last};"надёжно")&" надёжно, "&COUNTIF(P{HEADER_ROW + 1}:P{last};"приемлемо")&" приемлемо, "'
     f'&COUNTIF(P{HEADER_ROW + 1}:P{last};"слабо")&" слабо, "&COUNTIF(P{HEADER_ROW + 1}:P{last};"только среднее")&" только среднее; '
-    f'откалибровано коэффициентов: "&COUNTIF(COEFS!I:I;"калибровка")',
+    f'откалибровано коэффициентов: "&COUNTIF(Коэффициенты!I:I;"калибровка")',
 ]]
 head = ["Блок", "Уравнение", "Что объясняет", "Ед.", "n", "R²", "R² без 2022", "Мин. |t| драйвера"] \
     + [f"Ошибка {y}" for y in TEST_YEARS] + ["Ср. абс. ошибка", "Простое правило", "Отношение", "Смещение", "Вердикт", "Комментарий"]
@@ -64,7 +64,7 @@ for eq, r in rep.items():
     rows.append([blk, eq, desc, unit, r["n"], r2(r["r2"]), r2(r["r2_ex22"]), r1(r["min_t"])]
                 + [r1(r["oos"].get(y, float("nan"))) for y in TEST_YEARS]
                 + [r1(r["mae"]), r1(r["bench"]), r2(r["ratio"]), r1(r["bias"]), r["verdict"], comment(eq, r)])
-out[f"MODEL_QUALITY!A{HEADER_ROW}:Q{last}"] = rows
+out[f"Качество_модели!A{HEADER_ROW}:Q{last}"] = rows
 
 # Quarterly re-estimation of the same relation, where drivers exist by quarter
 qe = quarterly.estimate()
@@ -75,13 +75,13 @@ for eq in rep:
         qrows.append([r["n"], r2(r["r2"]), r1(r["min_t"]), r1(r["mae"]), "квартальная" if eq in quarterly.USED else "годовая"])
     else:
         qrows.append(["", "", "", "", "годовая"])
-out[f"MODEL_QUALITY!R{HEADER_ROW}:V{last}"] = qrows
+out[f"Качество_модели!R{HEADER_ROW}:V{last}"] = qrows
 
 fit_row = last + 3
-fit = [["Факт и модель по годам (оценка на всех годах; эти коэффициенты стоят в COEFS)"],
+fit = [["Факт и модель по годам (оценка на всех годах; эти коэффициенты стоят в Коэффициенты)"],
        ["Уравнение", "Ряд"] + [int(y) for y in YEARS]]
 for eq, r in rep.items():
     fit.append([eq, "факт"] + [r1(r["actual"].get(y, float("nan"))) for y in YEARS])
     fit.append([eq, "модель"] + [r1(r["fitted"].get(y, float("nan"))) for y in YEARS])
-out[f"MODEL_QUALITY!A{fit_row}:L{fit_row + len(fit) - 1}"] = fit
+out[f"Качество_модели!A{fit_row}:L{fit_row + len(fit) - 1}"] = fit
 json.dump(out, sys.stdout, ensure_ascii=False)

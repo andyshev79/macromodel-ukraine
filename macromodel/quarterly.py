@@ -12,7 +12,7 @@ Out-of-sample check, comparable with macromodel.quality: estimate on quarters be
 predict the four quarters of t (lagged dependent variables are fed with the model's own
 predictions), take the year average (year-end for the NBU rate) and compare with the fact.
 
-USED lists the equations whose COEFS rows now come from here: they beat the annual fit
+USED lists the equations whose Коэффициенты rows now come from here: they beat the annual fit
 out of sample with significant drivers. CPI inertia (SHOCK_CPI_SPEED) is also estimated here.
 """
 import numpy as np
@@ -29,7 +29,7 @@ WAR = ["2022Q1", "2022Q2", "2022Q3", "2022Q4", "2023Q1"]
 TEST_YEARS = ["2023", "2024", "2025"]
 METHOD = "оценка МНК 2011–2025, квартальные г/г без 2022Q1–2023Q1, ошибки Ньюи–Уэста"
 
-# Equation id as on COEFS/MODEL_QUALITY -> (dependent, drivers); driver names as in the annual block
+# Equation id as on Коэффициенты/Качество_модели -> (dependent, drivers); driver names as in the annual block
 EQUATIONS = {
     "CPI": ("CPI", ["FX", "FX_BIG", "WAGE"]),
     "PPI": ("PPI", ["CPI"]),
@@ -153,7 +153,7 @@ def cpi_speed() -> tuple[float, float]:
 
 
 def coef_rows(eq: str, rows: list) -> list[dict]:
-    """COEFS rows for an equation in USED: rows are (eq_id_on_sheet, var) pairs."""
+    """Коэффициенты rows for an equation in USED: rows are (eq_id_on_sheet, var) pairs."""
     r = estimate()[eq]
     y, regs = EQUATIONS[eq]
     first = sample(data(), y, regs).index[0][:4]  # later than FIRST when a driver starts later
