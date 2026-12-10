@@ -1,4 +1,4 @@
-"""Formatting of the FINANCING sheet (batchUpdate requests as JSON). Run after financing_payload."""
+"""Formatting of the Финансирование sheet (batchUpdate requests as JSON). Run after financing_payload."""
 import json
 import sys
 

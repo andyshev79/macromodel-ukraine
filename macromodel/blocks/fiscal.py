@@ -3,7 +3,7 @@
 Ratios are calibrated on 2025, the last full year of war-time budget: own
 revenue and non-defence spending as % of GDP, the grant share of external
 financing and net domestic financing as % of GDP. Defence spending comes from
-SCENARIOS, so the budget follows the war path.
+Сценарии, so the budget follows the war path.
 
 Debt is split into FX (external, kept in USD and valued at the forecast year-end
 rate) and hryvnia parts. MinFin's payment schedule is in hryvnia at the rate of

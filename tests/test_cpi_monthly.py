@@ -1,4 +1,4 @@
-"""Monthly CPI by NBU blocks, 6-month nowcast and accuracy log (CPI_M sheet, 2026-11-12)."""
+"""Monthly CPI by NBU blocks, 6-month nowcast and accuracy log (Б3_ИПЦ_мес sheet, 2026-11-12)."""
 import json
 import os
 import re
@@ -45,7 +45,7 @@ def test_payload_links_b3_to_cpi_m():
     env = {**os.environ, "PYTHONPATH": str(ROOT)}
     out = json.loads(subprocess.run([sys.executable, str(ROOT / "sheet" / "cpi_blocks_payload.py")], capture_output=True,
                                     text=True, check=True, cwd=ROOT, env=env).stdout)
-    b3 = next(v for k, v in out.items() if k.startswith("B3_PRICES!A29"))
+    b3 = next(v for k, v in out.items() if k.startswith("Б3_Цены!A29"))
     flat = [c for r in b3 for c in r if isinstance(c, str)]
-    assert any("CPI_M!" in c for c in flat)
+    assert any("Б3_ИПЦ_мес!" in c for c in flat)
     assert not any(re.search(r"\d\.\d", c) for c in flat if c.startswith("="))

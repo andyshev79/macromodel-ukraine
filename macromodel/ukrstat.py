@@ -34,7 +34,7 @@ def snapshot(folder: Path, name: str) -> pd.DataFrame:
 
 
 def quarterly(folder: Path, code: str) -> pd.Series:
-    """The quarterly series behind one CHECKS entry, labelled like data/history ("2026Q2")."""
+    """The quarterly series behind one Проверки entry, labelled like data/history ("2026Q2")."""
     name, sid, how, shift = CHECKS[code]
     df = snapshot(folder, name)
     s = df[df["series"] == sid].set_index("period")["value"].dropna()

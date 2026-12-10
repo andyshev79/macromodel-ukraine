@@ -1,18 +1,18 @@
-"""Row layout of the CPI_M sheet (shared by cpi_m_payload and cpi_blocks_payload)."""
-SHEET = "CPI_M"
+"""Row layout of the Б3_ИПЦ_мес sheet (shared by cpi_m_payload and cpi_blocks_payload)."""
+SHEET = "Б3_ИПЦ_мес"
 ORIGIN = "2026-11"          # last month with Gosstat CPI; move with each monthly run
 HIST_FIRST = "2016-01"      # first month shown (2017 needs 12 months back for y/y)
 
 # section 1: summary of the six forecast months
 S1_HDR = 5
 S1_FIRST = 6
-# section 2: quarter anchors for B3_PRICES (columns C = last fact quarter, D, E = the two nowcast quarters)
+# section 2: quarter anchors for Б3_Цены (columns C = last fact quarter, D, E = the two nowcast quarters)
 S2_HDR = 14
 S2_ROW = {"CPI": 15, "CORE": 16, "RAW": 17, "ADM": 18, "FUEL": 19}
-S2_COL = {"2026Q4": "D", "2027Q1": "E"}       # anchored quarters -> column on CPI_M
-B3_COL = {"2026Q4": "G", "2027Q1": "H"}       # same quarters on B3_PRICES
-B3_FACT_COL = "F"                             # last quarter with facts on B3_PRICES (2026Q3)
-SCQ = {"2026Q4": "D", "2027Q1": "E"}          # SCENARIOS quarter columns
+S2_COL = {"2026Q4": "D", "2027Q1": "E"}       # anchored quarters -> column on Б3_ИПЦ_мес
+B3_COL = {"2026Q4": "G", "2027Q1": "H"}       # same quarters on Б3_Цены
+B3_FACT_COL = "F"                             # last quarter with facts on Б3_Цены (2026Q3)
+SCQ = {"2026Q4": "D", "2027Q1": "E"}          # Сценарии quarter columns
 # section 3: block equations and weights
 S3_HDR = 22
 EQ_ROW = {"CORE": 23, "RAW": 24, "ADMX": 25}

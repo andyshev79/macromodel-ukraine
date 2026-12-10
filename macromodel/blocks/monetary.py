@@ -4,7 +4,7 @@ The NBU rate follows a Taylor-type rule (since 2026-10-30): half of last year's 
 half of (neutral real rate + end-of-year CPI + 0.5 x (end-of-year CPI - 5% target)), so the
 long-run response to inflation is 1.5 > 1, plus a calibrated premium when reserves fall below
 three months of imports. The OLS rule on average CPI (2016-2025) reacted 0.87 < 1 and gave a
-rate below inflation in high-inflation years; it stays in estimate() for MODEL_QUALITY. Loan and deposit rates follow the NBU rate. Hryvnia loans grow with nominal
+rate below inflation in high-inflation years; it stays in estimate() for Качество_модели. Loan and deposit rates follow the NBU rate. Hryvnia loans grow with nominal
 GDP and fall with the real loan rate. Hryvnia deposits keep their 2025 ratio to
 nominal GDP. Liquidity (NBU certificates of deposit) absorbs about half of the
 deposit growth that banks do not lend out.

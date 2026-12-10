@@ -1,7 +1,7 @@
 """Anchor variables: the only channel between model blocks.
 
-Mirrors the DICT and ANCHORS sheets of the Google workbook. Change the list here
-and in DICT together.
+Mirrors the Словарь and Ключевые_кв sheets of the Google workbook. Change the list here
+and in Словарь together.
 """
 from dataclasses import dataclass
 

@@ -37,7 +37,7 @@ EXT = Path(__file__).resolve().parents[2] / "data" / "external"
 FIRST, LAST = "2012Q1", "2025Q4"
 SEAS_FIRST, SEAS_LAST = "2011Q1", "2021Q4"  # labour force survey
 WAGE_REGS = ["CPI_L", "MINW", "PUB", "DU"]
-COEF_FIRST = 128  # COEFS rows after the CPI blocks (108-126)
+COEF_FIRST = 128  # Коэффициенты rows after the CPI blocks (108-126)
 METHOD = "оценка МНК 2012–2025, квартальные г/г без 2022Q1–2023Q1, ошибки Ньюи–Уэста"
 NOTES = {
     "const": "Тренд: рост производительности и догоняющий рост к соседям",
@@ -247,7 +247,7 @@ def coef_rows() -> list[dict]:
     what = {"LO": "нижняя граница (10%)", "MED": "медиана", "HI": "верхняя граница (90%)"}
     rows += [{"eq": "QQW", "var": f"{k}_Q{q}", "coef": float(qc.loc[q, k]), "se": None, "r2": None, "n": 0, "period": "2011–2025",
               "method": "расчёт по данным", "note": f"Зарплата, % к прошлому кварталу, {q} кв.: {what[k]} без 2022Q1–2023Q1. "
-              "Коридор для проверки логики на B4_LABOUR"} for k in ["LO", "MED", "HI"] for q in "1234"]
+              "Коридор для проверки логики на Б4_Труд"} for k in ["LO", "MED", "HI"] for q in "1234"]
     rows += [{"eq": "MIL", "var": v, "coef": c, "se": None, "r2": None, "n": 0, "period": "2025–2026", "method": "оценка Claude",
               "note": t} for v, c, t in MIL_COEFS]
     return rows

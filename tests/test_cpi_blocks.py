@@ -31,9 +31,9 @@ def test_cpi_blocks_payload():
                          check=True, cwd=ROOT, env={**os.environ, "PYTHONPATH": str(ROOT)})
     out = json.loads(res.stdout)
     n = len(B.coef_rows())
-    assert f"COEFS!A{B.COEF_FIRST}:L{B.COEF_FIRST + n - 1}" in out
-    b3 = next(v for k, v in out.items() if k.startswith("B3_PRICES!A29"))
-    assert b3[15][0] == "CPI_Q" and "B3_PRICES!$D$44:$O$44" in out["ANCHORS!BB10"][0][0]
+    assert f"Коэффициенты!A{B.COEF_FIRST}:L{B.COEF_FIRST + n - 1}" in out
+    b3 = next(v for k, v in out.items() if k.startswith("Б3_Цены!A29"))
+    assert b3[15][0] == "CPI_Q" and "Б3_Цены!$D$44:$O$44" in out["Ключевые_кв!BB10"][0][0]
     # ru_RU locale: decimal commas inside formulas
     assert not any(re.search(r"\d\.\d", c) for r in b3 for c in r if isinstance(c, str) and c.startswith("="))
 
@@ -45,9 +45,9 @@ def test_annual_cpi_comes_from_the_quarters_only():
     env = {**os.environ, "PYTHONPATH": "."}
     run = lambda p: json.loads(subprocess.run([sys.executable, p], capture_output=True, text=True, env=env, check=True).stdout)
     b3 = run("sheet/b3_payload.py")
-    top = b3["B3_PRICES!A1:H28"]
-    assert top[18][:2] == ["CPI_DEC", "ИПЦ, декабрь к декабрю"] and top[18][4] == "=ANCHORS!BC10"
-    assert top[19][0] == "CPI_YOY" and top[19][4] == "=AVERAGE(ANCHORS!AZ10:BC10)"
-    assert not any("CPI_M" == r[0] for r in top if r) and "ANCHORS!BC10" not in b3
-    blocks = run("sheet/cpi_blocks_payload.py")["B3_PRICES!A29:P67"][14]
-    assert blocks[0] == "CPI_B" and blocks[6].endswith("+B7_MONETARY!$E$42") and not any("$34" in str(c) for c in blocks)
+    top = b3["Б3_Цены!A1:H28"]
+    assert top[18][:2] == ["CPI_DEC", "ИПЦ, декабрь к декабрю"] and top[18][4] == "=Ключевые_кв!BC10"
+    assert top[19][0] == "CPI_YOY" and top[19][4] == "=AVERAGE(Ключевые_кв!AZ10:BC10)"
+    assert not any("Б3_ИПЦ_мес" == r[0] for r in top if r) and "Ключевые_кв!BC10" not in b3
+    blocks = run("sheet/cpi_blocks_payload.py")["Б3_Цены!A29:P67"][14]
+    assert blocks[0] == "CPI_B" and blocks[6].endswith("+Б7_НБУ_кредит!$E$42") and not any("$34" in str(c) for c in blocks)

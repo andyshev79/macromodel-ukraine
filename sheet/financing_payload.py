@@ -1,7 +1,7 @@
-"""FINANCING sheet: external financing 2026Q4-2028Q4 by source, status and scenario, and the SCENARIOS links to it.
+"""Финансирование sheet: external financing 2026Q4-2028Q4 by source, status and scenario, and the Сценарии links to it.
 
 Since 2026-12-10 (Andrey: «обновить данные модели данными этого анализа в разрезе финансирования»):
-SCENARIOS rows 83-85 (budget financing, B6) and 140-142 (partners' defence money through the balance of payments)
+Сценарии rows 83-85 (budget financing, B6) and 140-142 (partners' defence money through the balance of payments)
 are formulas over the «Итого» rows of this sheet; amounts by source are typed here.
 
 Output: JSON {range: 2D list}, formulas in ru_RU syntax (";" separators). Labels, statuses, notes and formulas only;
@@ -14,7 +14,7 @@ from macromodel import financing_layout as FL
 from macromodel import scenario_layout as SL
 
 Q = FL.QCOLS          # C..L = 2026Q3..2028Q4
-FC = Q[1:]            # D..L: 2026Q4..2028Q4 are typed here; 2026Q3 is the BoP fact in SCENARIOS C83:C85
+FC = Q[1:]            # D..L: 2026Q4..2028Q4 are typed here; 2026Q3 is the BoP fact in Сценарии C83:C85
 
 # source: (label, status, what it depends on)
 SRC = {
@@ -52,7 +52,7 @@ SCEN_NOTE = {
 }
 
 # starting amounts of 10.12.2026, mln USD, columns D..L (2026Q4, 2027Q1..Q4, 2028Q1..Q4); the sums equal
-# the SCENARIOS inputs of PR #93 (budget rows 83-85, defence rows 140-142)
+# the Сценарии inputs of PR #93 (budget rows 83-85, defence rows 140-142)
 Z4 = [0] * 4
 SEED = [
     {"Q4_2026": [27900] + Z4 + Z4,
@@ -91,46 +91,46 @@ NEED_2027 = 52600  # Minfin 15.10.2026: budget need for external financing in 20
 
 def payload(seed: bool = False) -> dict:
     out = {}
-    out["FINANCING!A1:A3"] = [
+    out["Финансирование!A1:A3"] = [
         ["Внешнее финансирование по источникам и статусам, млн USD (обновлено 10.12.2026)"],
-        [f"Строки «Итого» идут в SCENARIOS: бюджет → строки {SL.FIN_Q}–{SL.FIN_Q + 2} (B6: гранты, займы, долг), оборона через "
+        [f"Строки «Итого» идут в Сценарии: бюджет → строки {SL.FIN_Q}–{SL.FIN_Q + 2} (B6: гранты, займы, долг), оборона через "
          f"платёжный баланс → строки {SL.DEF_FIN_ROWS[0]}–{SL.DEF_FIN_ROWS[-1]} (только ПБ и резервы, вне бюджета). Суммы "
-         f"меняются здесь, не в SCENARIOS. 2026Q3 — факт ПБ в SCENARIOS C{SL.FIN_Q}:C{SL.FIN_Q + 2}. Разбор — справка "
+         f"меняются здесь, не в Сценарии. 2026Q3 — факт ПБ в Сценарии C{SL.FIN_Q}:C{SL.FIN_Q + 2}. Разбор — справка "
          "«Внешнее финансирование 2027–2028»."],
         ["Статусы: подписано — соглашение есть, деньги выделены; вероятно — решение готовится, остался последний шаг (Совет ЕС, "
          "совет МВФ); обещано — политическое обещание без соглашения; нет договорённости — только идея или предложение."]]
-    out[f"FINANCING!A{FL.HEAD}:{FL.DEP}{FL.HEAD}"] = [["Источник", "Статус"] + FL.QUARTERS + ["2027", "2028", "От чего зависит"]]
+    out[f"Финансирование!A{FL.HEAD}:{FL.DEP}{FL.HEAD}"] = [["Источник", "Статус"] + FL.QUARTERS + ["2027", "2028", "От чего зависит"]]
     for s, b in enumerate(FL.BLOCKS):
         src_rows = [b[k] for k in FL.BUDGET + FL.DEFENCE]
-        out[f"FINANCING!A{b['TITLE']}"] = [[f"{FL.SCEN[s]} — бюджет (→ SCENARIOS строка {SL.FIN_Q + s}). {SCEN_NOTE[s]}"]]
-        out[f"FINANCING!A{b['DEF_TITLE']}"] = [[f"{FL.SCEN[s]} — оборона через платёжный баланс, вне бюджета "
-                                                f"(→ SCENARIOS строка {SL.DEF_FIN_ROWS[s]})"]]
+        out[f"Финансирование!A{b['TITLE']}"] = [[f"{FL.SCEN[s]} — бюджет (→ Сценарии строка {SL.FIN_Q + s}). {SCEN_NOTE[s]}"]]
+        out[f"Финансирование!A{b['DEF_TITLE']}"] = [[f"{FL.SCEN[s]} — оборона через платёжный баланс, вне бюджета "
+                                                f"(→ Сценарии строка {SL.DEF_FIN_ROWS[s]})"]]
         for k in FL.BUDGET + FL.DEFENCE:
             r = b[k]
             lab, st, dep = SRC[k]
-            out[f"FINANCING!A{r}:B{r}"] = [[lab, st]]
-            out[f"FINANCING!{FL.Y2027}{r}:{FL.DEP}{r}"] = [[f"=SUM(E{r}:H{r})", f"=SUM(I{r}:L{r})", dep]]
+            out[f"Финансирование!A{r}:B{r}"] = [[lab, st]]
+            out[f"Финансирование!{FL.Y2027}{r}:{FL.DEP}{r}"] = [[f"=SUM(E{r}:H{r})", f"=SUM(I{r}:L{r})", dep]]
             if seed:
-                out[f"FINANCING!D{r}:L{r}"] = [SEED[s][k]]
+                out[f"Финансирование!D{r}:L{r}"] = [SEED[s][k]]
         for key, keys, lab in (("BUDGET_SUM", FL.BUDGET, "Итого бюджет"), ("DEF_SUM", FL.DEFENCE, "Итого оборона через ПБ")):
             r, r0, r1 = b[key], b[keys[0]], b[keys[-1]]
-            out[f"FINANCING!A{r}:{FL.Y2028}{r}"] = [[f"{lab} — {FL.SCEN[s]}", "", ""] + [f"=SUM({c}{r0}:{c}{r1})" for c in FC]
+            out[f"Финансирование!A{r}:{FL.Y2028}{r}"] = [[f"{lab} — {FL.SCEN[s]}", "", ""] + [f"=SUM({c}{r0}:{c}{r1})" for c in FC]
                                                    + [f"=SUM(E{r}:H{r})", f"=SUM(I{r}:L{r})"]]
         r0, r1 = min(src_rows), max(src_rows)
         for st, r in b["STAT"].items():
-            out[f"FINANCING!A{r}:{FL.Y2028}{r}"] = [["По статусу (бюджет + оборона)", st] + [""] * 10
+            out[f"Финансирование!A{r}:{FL.Y2028}{r}"] = [["По статусу (бюджет + оборона)", st] + [""] * 10
                                                    + [f"=SUMIFS({c}${r0}:{c}${r1};$B${r0}:$B${r1};$B{r})" for c in (FL.Y2027, FL.Y2028)]]
         n, g = b["NEED"], b["GAP"]
-        out[f"FINANCING!A{n}:B{n}"] = [["Потребность бюджета во внешнем финансировании (Минфин 15.10.2026; 2028 — нет оценки)", ""]]
+        out[f"Финансирование!A{n}:B{n}"] = [["Потребность бюджета во внешнем финансировании (Минфин 15.10.2026; 2028 — нет оценки)", ""]]
         if seed:
-            out[f"FINANCING!{FL.Y2027}{n}"] = [[NEED_2027]]
-        out[f"FINANCING!A{g}:{FL.DEP}{g}"] = [["Не покрыто источниками бюджета", ""] + [""] * 10 + [
+            out[f"Финансирование!{FL.Y2027}{n}"] = [[NEED_2027]]
+        out[f"Финансирование!A{g}:{FL.DEP}{g}"] = [["Не покрыто источниками бюджета", ""] + [""] * 10 + [
             f"=IF({c}{n}=\"\";\"\";{c}{n}-{c}{b['BUDGET_SUM']})" for c in (FL.Y2027, FL.Y2028)] + [
-            "В модели не покрытая часть закрывается резервами НБУ, а ниже порога — доп. помощью (SCENARIOS 74–77) и сжатием импорта (B5 раздел 7)."]]
-    # SCENARIOS: budget and defence rows are sums of this sheet (2026Q3 budget stays the typed BoP fact)
-    out[f"SCENARIOS!D{SL.FIN_Q}:L{SL.FIN_Q + 2}"] = [[f"=FINANCING!{c}{b['BUDGET_SUM']}" for c in FC] for b in FL.BLOCKS]
+            "В модели не покрытая часть закрывается резервами НБУ, а ниже порога — доп. помощью (Сценарии 74–77) и сжатием импорта (B5 раздел 7)."]]
+    # Сценарии: budget and defence rows are sums of this sheet (2026Q3 budget stays the typed BoP fact)
+    out[f"Сценарии!D{SL.FIN_Q}:L{SL.FIN_Q + 2}"] = [[f"=Финансирование!{c}{b['BUDGET_SUM']}" for c in FC] for b in FL.BLOCKS]
     r0 = SL.DEF_FIN_ROWS[0]
-    out[f"SCENARIOS!E{r0}:L{SL.DEF_FIN_ROWS[-1]}"] = [[f"=FINANCING!{c}{b['DEF_SUM']}" for c in FC[1:]] for b in FL.BLOCKS]
+    out[f"Сценарии!E{r0}:L{SL.DEF_FIN_ROWS[-1]}"] = [[f"=Финансирование!{c}{b['DEF_SUM']}" for c in FC[1:]] for b in FL.BLOCKS]
     return out
 
 

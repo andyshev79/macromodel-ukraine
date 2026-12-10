@@ -1,8 +1,8 @@
-"""CPI_M sheet (12.11.2026): monthly CPI by the NBU's blocks, the 6-month nowcast, the benchmark and the accuracy log.
+"""Б3_ИПЦ_мес sheet (12.11.2026): monthly CPI by the NBU's blocks, the 6-month nowcast, the benchmark and the accuracy log.
 
 Sections:
 1. Summary of the six forecast months (nowcast, benchmark, naive, Andrey's MacroStat forecast).
-2. Quarter anchors: end-of-quarter y/y of the blocks for the two quarters the nowcast covers; B3_PRICES
+2. Quarter anchors: end-of-quarter y/y of the blocks for the two quarters the nowcast covers; Б3_Цены
    columns G:H (2026Q4, 2027Q1) read them. Raw food and administered prices move from the last NBU value by
    the change of the rebuilt block (the rebuilt level differs from the NBU's, its changes track them).
 3. Block equations (month intercepts, inertia, FX) and the headline weights.
@@ -10,7 +10,7 @@ Sections:
 5. Checks (ВНИМАНИЕ / OK).
 6. Backtest accuracy by horizon and the forecast log.
 7. Monthly table: history (values) and the six forecast months (formulas over sections 3-4; yellow = inputs:
-   FX m/m, utilities m/m; fuel follows the SCENARIOS fuel input row).
+   FX m/m, utilities m/m; fuel follows the Сценарии fuel input row).
 
 Run after `python -m macromodel.cpi_monthly` (or with --refresh to download first). Output: JSON {range: 2D list},
 formulas in ru_RU syntax. `--log` also appends the current forecasts to data/cpi_m/forecast_log.csv.
@@ -59,8 +59,8 @@ TODAY = date.today().isoformat()
 out[f"{L.SHEET}!A1:A3"] = [
     ["ИПЦ помесячно: история по блокам НБУ, nowcast на 6 месяцев, эталон и журнал точности"],
     [f"Факт по {L.ORIGIN} (Госстат, совпадает с MacroStat). Пересчёт {TODAY}: python -m macromodel.cpi_monthly, "
-     f"затем sheet/cpi_m_payload.py. Жёлтые ячейки раздела 7 — ввод (курс, ЖКУ); топливо берётся из SCENARIOS строка {SL.FUEL_QQ}."],
-    ["Первые 6 месяцев — помесячно; конец 2026Q4 и 2027Q1 идёт в B3_PRICES (колонки G:H), дальше квартальные уравнения B3 стартуют от этой точки."],
+     f"затем sheet/cpi_m_payload.py. Жёлтые ячейки раздела 7 — ввод (курс, ЖКУ); топливо берётся из Сценарии строка {SL.FUEL_QQ}."],
+    ["Первые 6 месяцев — помесячно; конец 2026Q4 и 2027Q1 идёт в Б3_Цены (колонки G:H), дальше квартальные уравнения B3 стартуют от этой точки."],
 ]
 
 # ---------- section 7: monthly table ----------
@@ -96,7 +96,7 @@ for m in MONTHS:
     earlier = [R(str(p)) for p in pd.period_range(q_start, m - 1, freq="M")] if m > q_start else []
     prod = "*".join(f"(1+M{x}/100)" for x in earlier) or "1"
     left = 3 - len(earlier)
-    fuel = (f"=IF(SCENARIOS!{sc}{SL.FUEL_QQ}=\"\";M{r - 12};(((1+SCENARIOS!{sc}{SL.FUEL_QQ}/100)/({prod}))^(1/{left})-1)*100)")
+    fuel = (f"=IF(Сценарии!{sc}{SL.FUEL_QQ}=\"\";M{r - 12};(((1+Сценарии!{sc}{SL.FUEL_QQ}/100)/({prod}))^(1/{left})-1)*100)")
     rows7.append([
         s(str(m)), "прогноз",
         f"=$B${W}+$C${W}*E{r}+$D${W}*G{r}+$E${W}*K{r}+$F${W}*M{r}", yy("C", "D", r),
@@ -137,8 +137,8 @@ ycol = {"CPI": "D", "CORE": "F", "RAW": "H", "ADM": "L", "FUEL": "N"}
 how = {"CPI": "ИПЦ Госстата на конец квартала (nowcast)", "CORE": "базовая Госстата на конец квартала (nowcast)",
        "RAW": "НБУ сентябрь + изменение восстановленного блока с сентября",
        "ADM": "НБУ сентябрь + изменение восстановленного блока с сентября",
-       "FUEL": "справочно: B3 считает топливо сам из ввода SCENARIOS строка 100"}
-rows2 = [["2. Привязка кварталов модели: конец квартала, % г/г. Идёт в B3_PRICES (G:H) — сырые, админ, базовая и ИПЦ"],
+       "FUEL": "справочно: B3 считает топливо сам из ввода Сценарии строка 100"}
+rows2 = [["2. Привязка кварталов модели: конец квартала, % г/г. Идёт в Б3_Цены (G:H) — сырые, админ, базовая и ИПЦ"],
          ["Код", "Показатель", "2026Q3 факт (B3)", "2026Q4 (декабрь)", "2027Q1 (март)", "Как считается",
           "НБУ, прогноз окт. 2026: Q4", "НБУ: Q1 2027", "Модель до nowcast: Q4", "Модель до nowcast: Q1", "Расхождение с НБУ"]]
 for k in ["CPI", "CORE", "RAW", "ADM", "FUEL"]:
@@ -151,7 +151,7 @@ for k in ["CPI", "CORE", "RAW", "ADM", "FUEL"]:
         q1 = f"=$C{rr}+({yc}{qend('2027Q1')}-{yc}{rsep})"
     flag = (f"=IF(MAX(ABS(D{rr}-G{rr});ABS(E{rr}-H{rr}))>1,5;\"ВНИМАНИЕ: больше 1,5 п.п.\";\"OK\")"
             if k == "CPI" else f"=IF(MAX(ABS(D{rr}-G{rr});ABS(E{rr}-H{rr}))>3;\"ВНИМАНИЕ: больше 3 п.п.\";\"OK\")")
-    rows2.append([k, C.NAMES[k], f"=B3_PRICES!{L.B3_FACT_COL}{b3[k]}", q4, q1, how[k], *NBU_IR[k], *BEFORE[k], flag])
+    rows2.append([k, C.NAMES[k], f"=Б3_Цены!{L.B3_FACT_COL}{b3[k]}", q4, q1, how[k], *NBU_IR[k], *BEFORE[k], flag])
 out[f"{L.SHEET}!A{L.S2_HDR - 1}:K{L.S2_ROW['FUEL']}"] = rows2
 
 # ---------- section 3: equations and weights ----------
@@ -268,15 +268,15 @@ checks.append(["Nowcast − эталон через 6 месяцев, п.п.", f
                f"=IF(ABS(B{i})<=3;\"OK\";\"ВНИМАНИЕ: nowcast далеко от простого эталона\")", "разрыв надо объяснить"])
 i = L.CHK_FIRST + len(checks)
 checks.append(["Nowcast против прогноза НБУ (окт. 2026), ИПЦ Q4 / Q1", f"=MAX(ABS(D15-G15);ABS(E15-H15))", "≤ 1,5",
-               f"=K{L.S2_ROW['CPI']}", "главная причина — ввод топлива SCENARIOS строка 100 (15% и 10% кв/кв против −0,6% у НБУ в Q1)"])
+               f"=K{L.S2_ROW['CPI']}", "главная причина — ввод топлива Сценарии строка 100 (15% и 10% кв/кв против −0,6% у НБУ в Q1)"])
 i = L.CHK_FIRST + len(checks)
 checks.append(["B3: ИПЦ из блоков без влияния ставки (строка 43 − B7) против nowcast ИПЦ (строка 44), Q4 и Q1",
-               "=MAX(ABS(B3_PRICES!G43-B7_MONETARY!$E$42-B3_PRICES!G44);ABS(B3_PRICES!H43-B7_MONETARY!$F$42-B3_PRICES!H44))", "≤ 1",
+               "=MAX(ABS(Б3_Цены!G43-Б7_НБУ_кредит!$E$42-Б3_Цены!G44);ABS(Б3_Цены!H43-Б7_НБУ_кредит!$F$42-Б3_Цены!H44))", "≤ 1",
                f"=IF(B{i}<=1;\"OK\";\"ВНИМАНИЕ: веса блоков B3 и nowcast расходятся\")",
                "квартальные веса B3 против месячных; влияние ставки B7 в ближайшие 2 квартала уже сидит в месячной истории"])
 i = L.CHK_FIRST + len(checks)
 apr = R(str(MONTHS[-1]))
-checks.append(["Стык: ИПЦ апреля 2027 (месячный) против 2027Q2 из уравнений B3, п.п.", f"=B3_PRICES!I44-D{apr}", "± 1,5",
+checks.append(["Стык: ИПЦ апреля 2027 (месячный) против 2027Q2 из уравнений B3, п.п.", f"=Б3_Цены!I44-D{apr}", "± 1,5",
                f"=IF(ABS(B{i})<=1,5;\"OK\";\"ВНИМАНИЕ: скачок на стыке месячной и квартальной частей\")",
                "после 2027Q1 квартальные уравнения стартуют от точки nowcast"])
 i = L.CHK_FIRST + len(checks)
@@ -286,18 +286,18 @@ out[f"{L.SHEET}!A{L.S5_HDR - 1}:E{L.CHK_FIRST + len(checks) - 1}"] = (
     [["5. Проверки"], ["Проверка", "Значение", "Порог", "Флаг", "Пояснение"]] + checks)
 assert L.CHK_FIRST + len(checks) - 1 < L.S6_HDR
 
-# ---------- B3_PRICES: the two nowcast quarters read CPI_M ----------
+# ---------- Б3_Цены: the two nowcast quarters read Б3_ИПЦ_мес ----------
 for q, bc in L.B3_COL.items():
     cc = L.S2_COL[q]
-    out[f"B3_PRICES!{bc}38"] = [[f"={L.SHEET}!{cc}{L.S2_ROW['RAW']}"]]
-    out[f"B3_PRICES!{bc}39"] = [[f"={L.SHEET}!{cc}{L.S2_ROW['ADM']}-{bc}40"]]
-    out[f"B3_PRICES!{bc}42"] = [[f"={L.SHEET}!{cc}{L.S2_ROW['CORE']}"]]
-    out[f"B3_PRICES!{bc}44"] = [[f"=IF(SCENARIOS!{L.SCQ[q]}{SL.CPI_Q}<>\"\";SCENARIOS!{L.SCQ[q]}{SL.CPI_Q};{L.SHEET}!{cc}{L.S2_ROW['CPI']})"]]
-out["B3_PRICES!P38"] = [["овощи, фрукты, мясо, яйца, молоко; 2026Q4–2027Q1 — nowcast CPI_M (раздел 2)"]]
-out["B3_PRICES!P39"] = [["акцизы на табак и алкоголь, проезд, связь; 2026Q4–2027Q1 — nowcast CPI_M минус тарифы"]]
-out["B3_PRICES!P42"] = [["обработанные продукты, непродовольственные товары, услуги; 2026Q4–2027Q1 — nowcast CPI_M"]]
-out["B3_PRICES!P44"] = [["идёт в ANCHORS, строка 10; 2026Q4–2027Q1 — nowcast CPI_M, если в SCENARIOS строка 90 пусто"]]
-out[f"SCENARIOS!B{SL.CPI_Q}"] = [["% г/г, конец квартала; пусто = nowcast CPI_M"]]
+    out[f"Б3_Цены!{bc}38"] = [[f"={L.SHEET}!{cc}{L.S2_ROW['RAW']}"]]
+    out[f"Б3_Цены!{bc}39"] = [[f"={L.SHEET}!{cc}{L.S2_ROW['ADM']}-{bc}40"]]
+    out[f"Б3_Цены!{bc}42"] = [[f"={L.SHEET}!{cc}{L.S2_ROW['CORE']}"]]
+    out[f"Б3_Цены!{bc}44"] = [[f"=IF(Сценарии!{L.SCQ[q]}{SL.CPI_Q}<>\"\";Сценарии!{L.SCQ[q]}{SL.CPI_Q};{L.SHEET}!{cc}{L.S2_ROW['CPI']})"]]
+out["Б3_Цены!P38"] = [["овощи, фрукты, мясо, яйца, молоко; 2026Q4–2027Q1 — nowcast Б3_ИПЦ_мес (раздел 2)"]]
+out["Б3_Цены!P39"] = [["акцизы на табак и алкоголь, проезд, связь; 2026Q4–2027Q1 — nowcast Б3_ИПЦ_мес минус тарифы"]]
+out["Б3_Цены!P42"] = [["обработанные продукты, непродовольственные товары, услуги; 2026Q4–2027Q1 — nowcast Б3_ИПЦ_мес"]]
+out["Б3_Цены!P44"] = [["идёт в Ключевые_кв, строка 10; 2026Q4–2027Q1 — nowcast Б3_ИПЦ_мес, если в Сценарии строка 90 пусто"]]
+out[f"Сценарии!B{SL.CPI_Q}"] = [["% г/г, конец квартала; пусто = nowcast Б3_ИПЦ_мес"]]
 
 if "--print" in sys.argv:
     print(nc_py.round(2).to_string(), file=sys.stderr)

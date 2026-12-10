@@ -11,9 +11,9 @@
    (they come out as effective basket weights and sum to about 1). Each rebuilt block is checked
    against the NBU's own monthly (2023+) and quarterly (2017+) components.
 2. Nowcast, per block, m/m: x_t = a_month + rho * x_{t-1} + beta * FX m/m_{t-1} (core, raw, administered;
-   OLS 2017-2026 without the 2022 war shock). Fuel follows the quarterly fuel input of SCENARIOS (B3_PRICES
+   OLS 2017-2026 without the 2022 war shock). Fuel follows the quarterly fuel input of Сценарии (Б3_Цены
    row 59, % q/q) spread evenly over the months of the quarter. Headline m/m = c + sum of w_b x block m/m.
-   Six months ahead; the end-of-quarter y/y of the blocks anchors the first two quarters of B3_PRICES.
+   Six months ahead; the end-of-quarter y/y of the blocks anchors the first two quarters of Б3_Цены.
 3. Benchmark: direct regression y/y_{t+h} = a + b y/y_t + c FX y/y_t + d household expectations_t.
    Naive: y/y_{t+h} = y/y_t. Backtest from 2019 with expanding samples; errors by horizon go to the
    accuracy log, and each monthly run appends its forecasts to data/cpi_m/forecast_log.csv.
@@ -134,7 +134,7 @@ def build_history(refresh: bool = False) -> pd.DataFrame:
         w = np.array([W[g] for g in gs])
         h[f"{b}_MM"] = (mm[list(gs)] * w).sum(axis=1, min_count=len(gs)) / w.sum()
         h[f"{b}_YY"] = yoy_from_mm(h[f"{b}_MM"])
-    # administered prices without utilities (excise, transport, communication) and utilities, as in B3_PRICES
+    # administered prices without utilities (excise, transport, communication) and utilities, as in Б3_Цены
     wx = {g: W[g] for g in ("02", "07_3", "08")}
     h["ADMX_MM"] = sum(w * mm[g] for g, w in wx.items()) / sum(wx.values())
     h["UTIL_MM"] = mm["04"]

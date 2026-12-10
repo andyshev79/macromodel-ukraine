@@ -1,11 +1,11 @@
-"""B8_CAPACITY section 3: slow recovery after downtime and destruction, and the level-based manufacturing index."""
+"""Б8_Мощности section 3: slow recovery after downtime and destruction, and the level-based manufacturing index."""
 from sheet import recovery_layout as RL
 from sheet.recovery_payload import build
 from sheet import b1_payload
 
 
 def _rows():
-    return {int(k.split("!A")[1].split(":")[0]): v[0] for k, v in build().items() if k.startswith("B8_CAPACITY!")}
+    return {int(k.split("!A")[1].split(":")[0]): v[0] for k, v in build().items() if k.startswith("Б8_Мощности!")}
 
 
 def test_layout_fits_and_feeds_active_rows():
@@ -28,7 +28,7 @@ def test_model_takes_lowest_of_scenario_markets_destruction_after_ceasefire():
 def test_recovery_time_grows_with_downtime():
     rows = _rows()
     par = rows[RL.ind_row(0, "MET", "PAR")]
-    assert par[3] == "=COEFS!$E$241+COEFS!$E$242*C" + str(RL.ind_row(0, "MET", "PAR"))
+    assert par[3] == "=Коэффициенты!$E$241+Коэффициенты!$E$242*C" + str(RL.ind_row(0, "MET", "PAR"))
 
 
 def test_ore_is_metallurgy_plus_exports_only_after_ceasefire():

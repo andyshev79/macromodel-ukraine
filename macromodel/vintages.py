@@ -1,8 +1,8 @@
 """Forecast vintages: every model run saved with its inputs, outputs, checks and conclusions.
 
 A vintage is a long table, one row per (kind, code, year):
-  kind = input (SCENARIOS), output (ANNUAL), check (CHECKS), conclusion (text).
-All vintages live in data/vintages/vintages.csv and on the VINTAGES sheet. The same
+  kind = input (Сценарии), output (Ключевые_год), check (Проверки), conclusion (text).
+All vintages live in data/vintages/vintages.csv and on the Архив_прогнозов sheet. The same
 rows let a later run compare an old forecast with the actuals that arrived since
 (`errors`), which is what re-estimation starts from.
 
@@ -21,7 +21,7 @@ STORE = ROOT / "data" / "vintages" / "vintages.csv"
 COLUMNS = ["vintage", "date", "scenario", "last_actual", "kind", "code", "name", "units", "agg",
            "year", "value", "status", "note"]
 
-# SCENARIOS rows 16-32, in sheet order (energy strikes removed 2026-10-29)
+# Сценарии rows 16-32, in sheet order (energy strikes removed 2026-10-29)
 INPUT_CODES = ["CEASEFIRE_Q", "ENERGY_CAP", "PORTS_CAP", "FIN_PROMISED", "DEFENCE_GDP",
                "MIGR_UA", "MOB", "HARVEST", "WHEAT", "STEEL", "TTF", "EA_GDP", "HICP", "FED_RATE",
                "GUEST", "MIGR_UA_SHARE", "GUEST_SHARE"]
@@ -50,7 +50,7 @@ def build(meta: dict, annual: list, scenarios: list, checks: list, conclusions: 
     """Rows of one vintage.
 
     annual: [code, name, units, agg, base_year_value, y1, y2, y3]
-    scenarios: [name, units, y1, y2, y3] for SCENARIOS rows 16-32 (active columns)
+    scenarios: [name, units, y1, y2, y3] for Сценарии rows 16-32 (active columns)
     checks: [code, name, units, y1, y2, y3, status1, status2, status3]
     conclusions: [section, text] with section from SECTIONS (kept in the name column)
     """
@@ -92,7 +92,7 @@ def save(v: pd.DataFrame, path: Path = STORE) -> pd.DataFrame:
 
 
 def actual_q() -> pd.DataFrame:
-    """Actual quarterly ANCHORS history, one column per code."""
+    """Actual quarterly Ключевые_кв history, one column per code."""
     return pd.read_csv(HIST / "anchors_q.csv", index_col=0).T.apply(pd.to_numeric, errors="coerce")
 
 
@@ -105,7 +105,7 @@ def errors(store: pd.DataFrame | None = None) -> pd.DataFrame:
     act = {}
     for code, agg in out[["code", "agg"]].drop_duplicates().itertuples(index=False):
         if code in q:
-            act[code] = to_year(q[code], agg)  # same aggregation as the ANNUAL sheet
+            act[code] = to_year(q[code], agg)  # same aggregation as the Ключевые_год sheet
     out["actual"] = [act.get(c, pd.Series(dtype=float)).get(str(int(y))) for c, y in zip(out["code"], out["year"])]
     done = to_year(q["GDP_REAL"], "SUM").index.astype(int)  # years with all four GDP quarters
     out = out[out["year"].isin(done)].dropna(subset=["actual", "value"])

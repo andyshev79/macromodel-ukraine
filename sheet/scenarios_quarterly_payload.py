@@ -1,4 +1,4 @@
-"""Scenario inputs by quarter (2026-10-28): the quarterly block of SCENARIOS is the main input.
+"""Scenario inputs by quarter (2026-10-28): the quarterly block of Сценарии is the main input.
 
 Andrey asked to move all scenario assumptions to quarters; where only annual data exist the row holds one
 value per year (the cells of the year are merged). The annual table (rows 16-33 and the annual rows below it)
@@ -13,7 +13,7 @@ Parameters that already had quarterly rows (financing, strikes, people flows) st
 their annual rows become formulas over them.
 
 Metallurgy (2026-10-29, Andrey): the input is the production index, % to the previous quarter (three rows above the
-levels); the level rows (% of 2025) are formulas: previous quarter x (1 + index / 100). B8_CAPACITY reads the levels.
+levels); the level rows (% of 2025) are formulas: previous quarter x (1 + index / 100). Б8_Мощности reads the levels.
 
 --inputs FILE: also write the starting values (a JSON snapshot of the current sheet), filled by the logic of the
 ceasefire quarter (row 16): before it the war level, from it the rest of the year so that the year averages
@@ -49,7 +49,7 @@ PARAMS = [
     ("DEF", SL.Y["DEF"], "Расходы на оборону", "% ВВП", "avg", "war_down", "1 пол. 2026 — факт 35,7% (Казначейство, функция 0200)"),
     ("MET", SL.Y["MET"], "Металлургия: уровень из индекса", "% от уровня 2025 (расчёт)", "avg", "war_up",
      "Не вводить: прошлый квартал × (1 + индекс / 100). 1 пол. 2026 — факт: промпроизводство 24–25 на уровне 2025 "
-     "(−2,4% и +4,9% г/г). Это верхняя граница пути; после прекращения огня B8_CAPACITY ограничивает её рынками и разрушениями"),
+     "(−2,4% и +4,9% г/г). Это верхняя граница пути; после прекращения огня Б8_Мощности ограничивает её рынками и разрушениями"),
 ]
 # annual-only parameters (one value a year): typed in the annual table, no quarterly rows (Andrey, 2026-10-29)
 ANNUAL_IN = {
@@ -57,29 +57,29 @@ ANNUAL_IN = {
                 "Оценка Claude: сколько из строки 21 входит в рабочую силу. Возвращаются семьи с детьми (ниже), уезжают больше работающие мужчины после открытия границ (выше)"),
     "SH_GUEST": ("Доля иностранных рабочих в рабочей силе", "доля 0–1",
                  "Оценка Claude: сколько из строки 30 входит в рабочую силу. Сначала едут одиночные рабочие, позже везут семьи, доля падает"),
-    "DESHADOW": ("Детенизация зарплат (B4_LABOUR)", "п.п. к росту средней зарплаты",
+    "DESHADOW": ("Детенизация зарплат (Б4_Труд)", "п.п. к росту средней зарплаты",
                  "Оценка Claude: вывод зарплат из тени (налоговые изменения, контроль ГНС); растёт после войны"),
-    "PEACE_C": ("Эффект мира: снижение нормы сбережений (B2_DEMAND)", "п.п. к росту потребления домохозяйств",
+    "PEACE_C": ("Эффект мира: снижение нормы сбережений (Б2_Спрос)", "п.п. к росту потребления домохозяйств",
                 "Оценка Claude. Во время войны семьи копят про запас; после прекращения огня тратят больше. Добавка в годы после прекращения огня (строка 16); "
-                "смягчает падение доходов военных (B4_LABOUR, MIL_C)"),
-    "PEACE_I": ("Эффект мира: восстановление (B2_DEMAND)", "п.п. к росту инвестиций (ВНОК)",
+                "смягчает падение доходов военных (Б4_Труд, MIL_C)"),
+    "PEACE_I": ("Эффект мира: восстановление (Б2_Спрос)", "п.п. к росту инвестиций (ВНОК)",
                 "Оценка Claude. Проекты восстановления на средства партнёров и страхование военных рисков: +10–20% ВНОК ≈ 4–8 млрд USD в год "
                 "при потребности около 50 млрд USD в год (оценка RDNA4)"),
-    "RECON": ("Деньги на восстановление: партнёры, фонды, страхование рисков (B9_CONSTRUCTION)", "млрд USD в год",
+    "RECON": ("Деньги на восстановление: партнёры, фонды, страхование рисков (Б9_Строительство)", "млрд USD в год",
               "Оценка Claude: Ukraine Facility (инвестиционная часть), ЕБРР, ЕИБ, Всемирный банк, частные проекты под страхование; потребность по RDNA4 "
               "около 50 млрд USD в год. B9 сравнивает с объёмом восстановления (строка 35 × ВНОК прошлого года): если денег меньше — ВНИМАНИЕ"),
-    "WEATHER": ("Погода: отклонение урожайности от среднего (B10_AGRO)", "%",
-                "2026 не используется (урожай убран). Оценка Claude; разброс по истории 2016–2021 — ±12,8% (COEFS A_SIGMA)"),
-    "AREA": ("Посевная площадь к 2026: разминирование, возврат полей (B10_AGRO)", "%",
+    "WEATHER": ("Погода: отклонение урожайности от среднего (Б10_Агро)", "%",
+                "2026 не используется (урожай убран). Оценка Claude; разброс по истории 2016–2021 — ±12,8% (Коэффициенты A_SIGMA)"),
+    "AREA": ("Посевная площадь к 2026: разминирование, возврат полей (Б10_Агро)", "%",
              "Оценка Claude: при мире разминирование возвращает поля, при затяжной войне площадь сокращается. Урожай культуры 2027–28 = средний "
-             "2023–2026 × (1 + площадь) × (1 + погода) × сдвиг структуры (COEFS A_SHIFT_*)"),
-    "EDU": ("Фонд оплаты труда образования и здравоохранения (B1_REAL раздел 7а)", "% рост за год",
+             "2023–2026 × (1 + площадь) × (1 + погода) × сдвиг структуры (Коэффициенты A_SHIFT_*)"),
+    "EDU": ("Фонд оплаты труда образования и здравоохранения (Б1_Производство раздел 7а)", "% рост за год",
             "2026: госбюджет — образование 270,1 млрд (+36,9%), здравоохранение 256,7 млрд (+15,4%), вместе ≈ +25,5% (Слово і діло, 12.12.2025; "
             "местные бюджеты не учтены). 2027–2028 — оценка Claude"),
 }
 # external prices and rates (Andrey, 2026-11-03, "часть 2"): one value a year, typed in the annual table; their quarterly
 # rows were deleted (inside a year they were almost always the same; only gas 2027Q1 and the Fed path differed, and no
-# block read those quarters). B3_PRICES takes Brent of each quarter from the year (row SL.BRENT).
+# block read those quarters). Б3_Цены takes Brent of each quarter from the year (row SL.BRENT).
 ANNUAL_IN.update({
     "WHEAT": ("Цена пшеницы", "USD/т", "Всемирный банк, CMO (HRW)"),
     "STEEL": ("Цена стали (заготовка)", "USD/т", "НБУ, прогноз заготовки FOB Украина"),
@@ -87,18 +87,18 @@ ANNUAL_IN.update({
     "EA_GDP": ("Рост ВВП еврозоны", "%", "ЕЦБ: годовые прогнозы"),
     "HICP": ("Инфляция еврозоны", "%", "ЕЦБ: годовые прогнозы"),
     "FED": ("Ставка ФРС", "%, конец года", "ФРС SEP, конец года"),
-    "SUNOIL": ("Цена подсолнечного масла FOB Чёрное море (B10_AGRO)", "USD/т", "Ввод — одно значение на год, среднее за год (с 03.11.2026); B10_AGRO"),
-    "EURUSD": ("EUR/USD, средний за год (B5_EXTERNAL)", "долларов за 1 евро", "Ввод — одно значение на год (с 03.11.2026): 2026 — уровень 4 кв., дальше среднее за год; B5_EXTERNAL"),
-    "BRENT": ("Цена нефти Brent (B3_PRICES)", "USD/барр., среднее за год",
-              "Среднее за год; B3_PRICES строка 34 ставит его во все кварталы года (факт EIA — до 2026Q3)"),
+    "SUNOIL": ("Цена подсолнечного масла FOB Чёрное море (Б10_Агро)", "USD/т", "Ввод — одно значение на год, среднее за год (с 03.11.2026); Б10_Агро"),
+    "EURUSD": ("EUR/USD, средний за год (Б5_Внешний_сектор)", "долларов за 1 евро", "Ввод — одно значение на год (с 03.11.2026): 2026 — уровень 4 кв., дальше среднее за год; Б5_Внешний_сектор"),
+    "BRENT": ("Цена нефти Brent (Б3_Цены)", "USD/барр., среднее за год",
+              "Среднее за год; Б3_Цены строка 34 ставит его во все кварталы года (факт EIA — до 2026Q3)"),
 })
-ANNUAL_SUM = {"MET": ("Металлургия: загрузка мощностей, средняя за год (после ограничений B8_CAPACITY)", "% от уровня 2025",
-                      "Не вводить: среднее квартального пути после ограничений B8_CAPACITY; ввод — индекс по кварталам ниже")}
-INDEX_IN = {"MET"}  # entered as an index to the previous quarter; B8_CAPACITY turns it into the level (no level rows here since 2026-10-29)
+ANNUAL_SUM = {"MET": ("Металлургия: загрузка мощностей, средняя за год (после ограничений Б8_Мощности)", "% от уровня 2025",
+                      "Не вводить: среднее квартального пути после ограничений Б8_Мощности; ввод — индекс по кварталам ниже")}
+INDEX_IN = {"MET"}  # entered as an index to the previous quarter; Б8_Мощности turns it into the level (no level rows here since 2026-10-29)
 IDX_NAME = {"MET": "Металлургия: индекс производства к прошлому кварталу"}
 IDX_NOTE = {"MET": "Вводится изменение выпуска металлургии к прошлому кварталу, %. 2026Q3: июль–август на уровне 2025, "
                    "сентябрь около 5%, итого −31,7; 2026Q4: заводы стоят (−92,7). После остановки возврат даёт большие "
-                   "проценты: с 5% до 25% уровня 2025 — это +400. B8_CAPACITY раздел 3 переводит индекс в уровень (прошлый квартал × (1 + индекс / 100))"}
+                   "проценты: с 5% до 25% уровня 2025 — это +400. Б8_Мощности раздел 3 переводит индекс в уровень (прошлый квартал × (1 + индекс / 100))"}
 ROW, _r = {}, FIRST + 3
 for _p in PARAMS:
     ROW[_p[0]] = _r  # first (Base) row of each parameter: Base, Pess, Opt, active
@@ -145,7 +145,7 @@ def old_annual_formula(agg: str, r: int, y: int) -> str:
     if agg == "avg":
         return f"=AVERAGE({c0}{r}:{c1}{r})"
     if agg == "fin" and y == 2026:
-        return f"=SUM(ANCHORS!$AZ$29:$BA$29)+{c0}{r}+{c1}{r}"
+        return f"=SUM(Ключевые_кв!$AZ$29:$BA$29)+{c0}{r}+{c1}{r}"
     if agg == "flow" and y == 2026:
         return f"=2*({c0}{r}+{c1}{r})"
     return f"=SUM({c0}{r}:{c1}{r})"
@@ -161,19 +161,19 @@ def build() -> dict:
             ["Параметр", "Единицы", "1 пол. 2026"] + QLAB + ["Как считается год", "Комментарий"]]
     for code, _, name, unit, agg, rule, note in PARAMS:
         r = ROW[code]
-        if code in INDEX_IN:  # the level is computed in B8_CAPACITY section 3 (Andrey, 29.10: level rows only cluttered the block)
+        if code in INDEX_IN:  # the level is computed in Б8_Мощности section 3 (Andrey, 29.10: level rows only cluttered the block)
             for k, sc in enumerate(SC_NAMES):
                 rows.append([f"{IDX_NAME[code]} — {sc}", "% кв/кв (ввод)"] + [""] * 11
                             + [AGG_TEXT[agg] if k == 0 else "", IDX_NOTE[code] if k == 0 else ""])
-            rows.append(["Металлургия: загрузка в модели (после ограничений B8_CAPACITY) — активный", "% от уровня 2025"]
-                        + [f"=B8_CAPACITY!{c}{RL.ACT[code]}" for c in "C" + QCOLS] + ["", ""])
+            rows.append(["Металлургия: загрузка в модели (после ограничений Б8_Мощности) — активный", "% от уровня 2025"]
+                        + [f"=Б8_Мощности!{c}{RL.ACT[code]}" for c in "C" + QCOLS] + ["", ""])
             continue
         for k, sc in enumerate(SC_NAMES):
             rows.append([f"{name} — {sc}", unit] + [""] * 11 + [AGG_TEXT[agg] if k == 0 else "", note if k == 0 else ""])
         cols = ["C", "F", "J"] if agg == "year" else ["C"] + list(QCOLS)
-        act = {c: (f"=B8_CAPACITY!{c}{RL.ACT[code]}" if code in RL.EFF_ROWS else choose(c, r)) for c in cols}
+        act = {c: (f"=Б8_Мощности!{c}{RL.ACT[code]}" if code in RL.EFF_ROWS else choose(c, r)) for c in cols}
         rows.append([f"{name} — активный", unit] + [act.get(c, "") for c in "CDEFGHIJKLM"] + ["", ""])
-    out[f"SCENARIOS!A{FIRST}:O{LAST_ROW}"] = rows
+    out[f"Сценарии!A{FIRST}:O{LAST_ROW}"] = rows
     # labels in the input rows are written above; values come only with --inputs, so blank them out of this range
     for code, *_ in PARAMS:
         r = ROW[code]
@@ -185,24 +185,24 @@ def build() -> dict:
         agg, r = _rest[2], ROW[code]
         if ar is None:  # no annual row (Brent): the quarterly rows are read directly
             continue
-        if code in RL.EFF_ROWS:  # metallurgy and ports: the path after the recovery limits (B8_CAPACITY section 3)
-            out[f"SCENARIOS!C{ar}:K{ar}"] = [[annual_formula(agg, e, y, "B8_CAPACITY!") for e in RL.EFF_ROWS[code] for y in YEARS]]
+        if code in RL.EFF_ROWS:  # metallurgy and ports: the path after the recovery limits (Б8_Мощности section 3)
+            out[f"Сценарии!C{ar}:K{ar}"] = [[annual_formula(agg, e, y, "Б8_Мощности!") for e in RL.EFF_ROWS[code] for y in YEARS]]
             continue
-        out[f"SCENARIOS!C{ar}:K{ar}"] = [[annual_formula(agg, r + k, y) for k in range(3) for y in YEARS]]
+        out[f"Сценарии!C{ar}:K{ar}"] = [[annual_formula(agg, r + k, y) for k in range(3) for y in YEARS]]
     for ar, (r, agg) in OLD_Q.items():
-        out[f"SCENARIOS!C{ar}:K{ar}"] = [[old_annual_formula(agg, r + k, y) for k in range(3) for y in YEARS]]
+        out[f"Сценарии!C{ar}:K{ar}"] = [[old_annual_formula(agg, r + k, y) for k in range(3) for y in YEARS]]
     for code, (name, unit, note) in ANNUAL_IN.items():  # typed in the annual table: labels, active columns, source only
         ar = SL.Y[code]
-        out[f"SCENARIOS!A{ar}:B{ar}"] = [[name, unit]]
-        out[f"SCENARIOS!L{ar}:O{ar}"] = [[f"=CHOOSE(MATCH($C$3;$A$8:$A$10;0);{a}{ar};{b}{ar};{c}{ar})"
+        out[f"Сценарии!A{ar}:B{ar}"] = [[name, unit]]
+        out[f"Сценарии!L{ar}:O{ar}"] = [[f"=CHOOSE(MATCH($C$3;$A$8:$A$10;0);{a}{ar};{b}{ar};{c}{ar})"
                                           for a, b, c in ("CFI", "DGJ", "EHK")] + [note]]
     for code, (name, unit, note) in ANNUAL_SUM.items():
         ar = SL.Y[code]
-        out[f"SCENARIOS!A{ar}:B{ar}"] = [[name, unit]]
-        out[f"SCENARIOS!L{ar}:O{ar}"] = [[f"=CHOOSE(MATCH($C$3;$A$8:$A$10;0);{a}{ar};{b}{ar};{c}{ar})"
+        out[f"Сценарии!A{ar}:B{ar}"] = [[name, unit]]
+        out[f"Сценарии!L{ar}:O{ar}"] = [[f"=CHOOSE(MATCH($C$3;$A$8:$A$10;0);{a}{ar};{b}{ar};{c}{ar})"
                                           for a, b, c in ("CFI", "DGJ", "EHK")] + [note]]
-    out["SCENARIOS!A13"] = [[f"Годовые значения строк 17–22, 30 и 40 считаются из квартальных строк (ввод — строки {FIRST} и ниже); строка 23 — "
-                             f"урожай из B10_AGRO; строки 24–29, {SL.Y['SH_MIGR']}–{SL.Y['EDU']} и {SL.SUNOIL}–{SL.BRENT} — только годовые, вводятся здесь. "
+    out["Сценарии!A13"] = [[f"Годовые значения строк 17–22, 30 и 40 считаются из квартальных строк (ввод — строки {FIRST} и ниже); строка 23 — "
+                             f"урожай из Б10_Агро; строки 24–29, {SL.Y['SH_MIGR']}–{SL.Y['EDU']} и {SL.SUNOIL}–{SL.BRENT} — только годовые, вводятся здесь. "
                              "Колонки «Активный» выбирают значения сценария из C3."]]
     return out
 
@@ -260,7 +260,7 @@ def inputs(snap: dict) -> dict:
             vals.append(["" if v is None else v for v in line])
         if code in INDEX_IN:  # levels -> index to the previous quarter, into the input rows
             vals = [[""] + [round((x / p - 1) * 100, 2) for p, x in zip(v, v[1:])] for v in vals]
-        out[f"SCENARIOS!C{r}:M{r + 2}"] = vals
+        out[f"Сценарии!C{r}:M{r + 2}"] = vals
     # existing quarterly rows: people flows by the annual values and the ceasefire quarter; financing scaled to the annual sum
     for ar, (r0, agg) in OLD_Q.items():
         if agg == "avg":
@@ -280,7 +280,7 @@ def inputs(snap: dict) -> dict:
                     else:
                         line += [ay / 4] * 4
                 line = [round(v, 2) for v in line]
-            out[f"SCENARIOS!C{r0 + k}:L{r0 + k}"] = [line]
+            out[f"Сценарии!C{r0 + k}:L{r0 + k}"] = [line]
     return out
 
 
@@ -288,11 +288,11 @@ PROTECTED = {p[1] for p in PARAMS if p[1]} | set(OLD_Q)  # annual inputs (ANNUAL
 
 
 def protect(out: dict) -> dict:
-    """Blank (None = skipped by the Sheets API) the annual C:K cells of PROTECTED rows in other payloads' SCENARIOS
+    """Blank (None = skipped by the Sheets API) the annual C:K cells of PROTECTED rows in other payloads' Сценарии
     defaults, so a fresh-frame run of a block payload cannot overwrite the formulas over the quarters."""
     import re
     for rng, vals in out.items():
-        m = re.fullmatch(r"SCENARIOS!([A-Z]+)(\d+)(?::[A-Z]+\d+)?", rng)
+        m = re.fullmatch(r"Сценарии!([A-Z]+)(\d+)(?::[A-Z]+\d+)?", rng)
         if not m:
             continue
         c0, r0 = ord(m.group(1)) - 65, int(m.group(2))
