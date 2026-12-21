@@ -48,6 +48,11 @@ EXP_USED = h["EXP_HH"].loc[:O].dropna()
 NBU_IR = {"CPI": (12.5, 11.7), "CORE": (10.9, 10.7), "RAW": (11.3, 10.5), "ADM": (14.0, 13.9), "FUEL": (53.6, 28.7)}
 BEFORE = {"CPI": (12.3, 12.1), "CORE": (8.26, 7.83), "RAW": (15.28, 22.49), "ADM": (13.04, 12.67), "FUEL": (65.48, 53.48)}
 ANDREY = {}
+# One-off effects on headline CPI, pp of m/m (input, column AA of section 7). They enter the administered block
+# (transport services) as AA / weight of the block, so the headline moves by AA and nothing carries over.
+# Andrey 21.12.2026: free municipal transport in 29 cities (~35% of population, weight 0.63%) from 15.12.2026
+# to 15.04.2027 -> -0.22 pp in December, +0.22 pp in April when fares come back.
+ONEOFF = {"2026-12": -0.22, "2027-04": 0.22}
 ms = pd.read_csv(C.OUT / "macrostat_cpi.csv")
 for _, x in ms[ms.kind == "forecast"].iterrows():
     ANDREY[x.month] = round(x.CPI_YY - 100, 1)
@@ -68,7 +73,8 @@ first_fc = R(str(MONTHS[0]))
 hdr7 = ["Месяц", "Тип", "ИПЦ м/м", "ИПЦ г/г", "Базовая м/м", "Базовая г/г", "Сырые м/м", "Сырые г/г",
         "Админ без ЖКУ м/м", "ЖКУ м/м", "Админ м/м", "Админ г/г", "Топливо м/м", "Топливо г/г", "Курс UAH/USD, средний",
         "Курс м/м", "Курс г/г", "ИПЦ из блоков м/м (проверка весов)", "НБУ: сырые г/г", "НБУ: админ г/г", "НБУ: топливо г/г",
-        "Ожидания: домохозяйства", "Ожидания: аналитики", "Ожидания: банки", "Ожидания: бизнес", "Флаг"]
+        "Ожидания: домохозяйства", "Ожидания: аналитики", "Ожидания: банки", "Ожидания: бизнес", "Флаг",
+        "Разовые эффекты, п.п. ИПЦ м/м (ввод)"]
 rows7 = [["7. История и прогноз по месяцам (% м/м и % г/г; м/м — к прошлому месяцу)"], hdr7]
 hist = h.loc[L.HIST_FIRST:str(O)]
 for m, x in hist.iterrows():
@@ -76,7 +82,7 @@ for m, x in hist.iterrows():
     rows7.append([s(str(m)), "факт", r2(x.CPI_MM, 2), r2(x.CPI_YY, 2), r2(x.CORE_MM, 2), r2(x.CORE_YY, 2), r2(x.RAW_MM),
                   r2(x.RAW_YY), r2(x.ADMX_MM), r2(x.UTIL_MM, 2), r2(x.ADM_MM), r2(x.ADM_YY), r2(x.FUEL_MM), r2(x.FUEL_YY),
                   r2(x.FX, 4), r2(x.FX_MM), r2(x.FX_YY), reb, r2(x.NBU_RAW_YY, 1), r2(x.NBU_ADM_YY, 1), r2(x.NBU_FUEL_YY, 1),
-                  r2(x.EXP_HH, 2), r2(x.EXP_ANALYSTS, 2), r2(x.EXP_BANKS, 2), r2(x.EXP_BUSINESS, 2), ""])
+                  r2(x.EXP_HH, 2), r2(x.EXP_ANALYSTS, 2), r2(x.EXP_BANKS, 2), r2(x.EXP_BUSINESS, 2), "", ""])
 rows7 = [[("" if v is None else v) for v in row] for row in rows7]
 W = L.W_ROW
 
@@ -103,14 +109,15 @@ for m in MONTHS:
         f"={mi(e['CORE'])}+$N${e['CORE']}*E{r - 1}+$O${e['CORE']}*P{r - 1}", yy("E", "F", r),
         f"={mi(e['RAW'])}+$N${e['RAW']}*G{r - 1}+$O${e['RAW']}*P{r - 1}", yy("G", "H", r),
         f"={mi(e['ADMX'])}+$N${e['ADMX']}*I{r - 1}", f"=$B${L.UTIL_ROW}",
-        f"=($I${W}*I{r}+$J${W}*J{r})/($I${W}+$J${W})", yy("K", "L", r),
+        f"=($I${W}*I{r}+$J${W}*J{r})/($I${W}+$J${W})+AA{r}/$E${W}", yy("K", "L", r),
         fuel, yy("M", "N", r),
         f"=O{r - 1}*(1+P{r}/100)", FX_IN.get(m, 0), f"=(O{r}/O{r - 12}-1)*100", "", "", "", "", "", "", "", "",
         f"=IF(OR(C{r}<INDEX($B${L.SEAS_MIN}:$M${L.SEAS_MIN};{k});C{r}>INDEX($B${L.SEAS_MAX}:$M${L.SEAS_MAX};{k}));"
         f"\"ВНИМАНИЕ: ИПЦ м/м вне диапазона этого месяца в 2017–2025\";\"OK\")",
+        ONEOFF.get(str(m), 0),
     ])
 last_row = L.T_FIRST + len(rows7) - 3
-out[f"{L.SHEET}!A{L.S7_HDR}:Z{last_row}"] = rows7
+out[f"{L.SHEET}!A{L.S7_HDR}:AA{last_row}"] = rows7
 assert R(str(MONTHS[-1])) == last_row
 
 # ---------- section 1: summary ----------

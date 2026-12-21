@@ -1,5 +1,7 @@
-period,IND_BCD,CONSTR,IND_B,IND_C,IND_D,source
-2026-07,98.3,74.1,,,,"Andrey's sheet 11d11t-sQ7ESeZWnu3KkjWRjWEVuWwaajzuKniL39F_k, tab SectorIndexes M (Gosstat), y/y index"
-2026-08,93.9,96.3,,,,same
-2026-09,90.8,123.2,87.8,91.9,87.3,"same; B/C/D = 9 x Jan-Sep cumulative - 8 x Jan-Aug cumulative (B 99.8/101.3, C 99.9/100.9, D 87.3/87.3); CONSTR y/y 123.2 as entered in the tab on 2026-12-07 (was 98.4 computed from cumulative)"
-2026-10,93.8,,,,,"same, 2026-12-07"
+period,IND_BCD,CONSTR,IND_B,IND_C,IND_D,RETAIL,source
+2026-07,98.3,74.1,,,,,"Andrey's sheet 11d11t-sQ7ESeZWnu3KkjWRjWEVuWwaajzuKniL39F_k, tab SectorIndexes M (Gosstat), y/y index"
+2026-08,93.9,96.3,,,,,same
+2026-09,90.8,123.2,87.8,91.9,87.3,,"same; B/C/D = 9 x Jan-Sep cumulative - 8 x Jan-Aug cumulative (B 99.8/101.3, C 99.9/100.9, D 87.3/87.3); CONSTR y/y 123.2 as entered in the tab on 2026-12-07 (was 98.4 computed from cumulative)"
+2026-10,93.8,,,,,,"same, 2026-12-07"
+2026-11,91.2,,,,,96.61,"Andrey's MacroStat tab SectorIndexes M rows 206-207 (2026-12-20): his ESTIMATE, not Gosstat yet — industry m/m Nov 96.2 (=100-3.8), Dec 97; retail m/m Nov 99, Dec 112; y/y = product of 12 m/m. Replace with Gosstat when out (industry Nov ~05.01, retail Nov ~28.12)"
+2026-12,87.2,,,,,93.2,same (estimate)
